@@ -3,7 +3,8 @@
 import type { App } from '../app';
 import type { Route } from '../router';
 import type { ExamItem, ExamResult, ReviewTopic } from '../../core';
-import { cardKey, DAY_MS, nextReviewTopics, recordAttempt } from '../../core';
+import { cardKey, comboMessage, DAY_MS, nextReviewTopics, recordAttempt, rightRun } from '../../core';
+import { emptyState } from '../illustrations';
 import { actions, esc, isTyping, plural } from '../dom';
 import { ring } from '../charts';
 import { icon } from '../icons';
@@ -19,6 +20,8 @@ export interface ReviewCard {
   result?: ExamResult;
   error?: string;
   nextDue?: number;
+  /** Cheer shown with the feedback for a run of right answers. */
+  combo?: string | null;
 }
 
 export class ReviewSession {
@@ -88,6 +91,7 @@ export class ReviewSession {
         given: c.given, answer: r.answer, explain: r.explain, source: 'review',
       }, { srs: true }));
       c.nextDue = this.app.state.cards[cardKey(c.topic.module, c.topic.topicKey)]?.due;
+      c.combo = r.ok ? comboMessage(this.run) : null;
     } catch (e) {
       c.status = 'ready';
       this.app.toast(`Could not mark the answer: ${(e as Error).message}`, 'error');
@@ -105,6 +109,14 @@ export class ReviewSession {
 
   get answered(): ReviewCard[] { return this.cards.filter((c) => c.status === 'answered'); }
   get right(): number { return this.answered.filter((c) => c.result?.ok).length; }
+  /** Current run of right answers. */
+  get run(): number { return rightRun(this.answered.map((c) => c.result?.ok === true)); }
+  /** Longest run of right answers in this session. */
+  get bestRun(): number {
+    let best = 0, cur = 0;
+    for (const c of this.answered) { cur = c.result?.ok ? cur + 1 : 0; best = Math.max(best, cur); }
+    return best;
+  }
 }
 
 function inDays(t: number | undefined, now: number): string {
@@ -169,7 +181,8 @@ export function renderReview(app: App, root: HTMLElement, route: Route): () => v
 function reviewHtml(app: App, s: ReviewSession): string {
   const now = app.now();
   if (!s.cards.length) {
-    return `<div class="empty big">${icon('review', 40)}<h1>Nothing to review</h1><p>No quiz topics were found${s.mode ? ' for this selection' : ''}. Modules with a Practice tab provide review questions.</p><a class="btn primary" href="#/">Back home</a></div>`;
+    return emptyState({ art: 'done', big: true, title: 'Nothing to review', body: `No quiz topics were found${s.mode ? ' for this selection' : ''}. Modules with a Practice tab provide review questions.`,
+      actions: `<a class="btn primary" href="#/">${icon('home', 16)} Back home</a><a class="btn" href="#/m">${icon('book', 16)} Library</a>` });
   }
   const head = `<header class="page-head review-head">
     <div><h1>${esc(s.title)}</h1><p class="muted">${s.done ? 'Session complete' : `Question ${s.idx + 1} of ${s.cards.length}`}</p></div>
@@ -183,6 +196,7 @@ function reviewHtml(app: App, s: ReviewSession): string {
       <div class="summary-top">${ring(ans.length ? right / ans.length : null, { size: 110, stroke: 10, label: `${right}/${ans.length}`, sub: 'right', color: ans.length && right / ans.length >= 0.8 ? 'var(--good)' : 'var(--accent)' })}
       <div><h2>${ans.length ? (right === ans.length ? 'Flawless.' : right / ans.length >= 0.7 ? 'Solid session.' : 'Good work — the misses will come back sooner.') : 'No questions answered.'}</h2>
       <p class="muted">${plural(ans.length, 'question')} answered. Each topic's next review date has been scheduled.</p>
+      ${s.bestRun >= 3 ? `<p class="best-run">${icon('zap', 14)} Best run: ${s.bestRun} in a row</p>` : ''}
       <div class="row gap"><button class="btn primary" data-action="again" data-focus>${icon('refresh', 16)} Another round</button><a class="btn" href="#/">${icon('home', 16)} Home</a></div></div></div>
       <ul class="summary-list">${s.cards.map((c) => `<li class="${c.status === 'answered' ? (c.result?.ok ? 'ok' : 'bad') : 'skip'}">
         <span class="badge">${icon(c.status === 'answered' ? (c.result?.ok ? 'check' : 'x') : 'arrowRight', 12)}</span>
@@ -202,7 +216,7 @@ function reviewHtml(app: App, s: ReviewSession): string {
   else if (c.item) {
     body = questionHtml(c.item, { given: c.given, result: c.result, locked: c.status !== 'ready', autofocus: true });
     if (c.status === 'answered' && c.result) {
-      body += feedbackHtml(c.result, `<span class="muted small">Next review ${inDays(c.nextDue, now)}</span>`);
+      body += feedbackHtml(c.result, `${c.combo ? `<span class="combo" data-role="combo">${icon('zap', 14)} ${esc(c.combo)}</span>` : ''}<span class="muted small">Next review ${inDays(c.nextDue, now)}</span>`);
       body += `<div class="q-actions"><button class="btn primary" data-action="next" data-focus>${s.idx < s.cards.length - 1 ? 'Next' : 'Finish'} ${icon('arrowRight', 16)} <kbd>Enter</kbd></button></div>`;
     } else {
       body += `<div class="q-actions">${c.item.kind !== 'choice' ? `<button class="btn primary" data-action="submit"${c.status === 'checking' ? ' disabled' : ''}>Check <kbd>Enter</kbd></button>` : ''}<button class="btn ghost" data-action="dontknow"${c.status === 'checking' ? ' disabled' : ''}>I don't know</button></div>`;

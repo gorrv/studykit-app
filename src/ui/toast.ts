@@ -2,13 +2,13 @@
 import { el, esc } from './dom';
 import { icon } from './icons';
 
-export type ToastKind = 'info' | 'ok' | 'error';
+export type ToastKind = 'info' | 'ok' | 'error' | 'celebrate';
 
 export function toastHost(root: HTMLElement): (text: string, kind?: ToastKind, ms?: number) => void {
   const host = el(`<div class="toasts" role="status" aria-live="polite"></div>`);
   root.appendChild(host);
   return (text, kind = 'info', ms = 3200) => {
-    const t = el(`<div class="toast toast-${kind}">${icon(kind === 'ok' ? 'check' : kind === 'error' ? 'alert' : 'sparkle', 16)}<span>${esc(text)}</span></div>`);
+    const t = el(`<div class="toast toast-${kind}">${icon(kind === 'ok' ? 'check' : kind === 'error' ? 'alert' : kind === 'celebrate' ? 'trophy' : 'sparkle', kind === 'celebrate' ? 20 : 16)}<span>${esc(text)}</span></div>`);
     host.appendChild(t);
     while (host.children.length > 4) host.firstElementChild?.remove();
     requestAnimationFrame(() => t.classList.add('in'));

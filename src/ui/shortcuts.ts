@@ -7,7 +7,9 @@ export const SHORTCUTS: { keys: string[]; what: string }[] = [
   { keys: ['g', 'h'], what: 'Home dashboard' },
   { keys: ['g', 'l'], what: 'Library' },
   { keys: ['g', 'r'], what: 'Review due topics' },
+  { keys: ['g', 'f'], what: 'Focus session (Pomodoro timer)' },
   { keys: ['g', 'e'], what: 'Exam mode' },
+  { keys: ['g', 'a'], what: 'Statistics' },
   { keys: ['g', 'w'], what: 'Split workspace' },
   { keys: ['g', 'n'], what: 'All notes' },
   { keys: ['g', 's'], what: 'Settings' },
@@ -16,11 +18,12 @@ export const SHORTCUTS: { keys: string[]; what: string }[] = [
   { keys: ['n'], what: 'Library: toggle the notes drawer' },
   { keys: ['p'], what: 'Library: pin / unpin this section' },
   { keys: ['1–9', 'Enter'], what: 'Review & exam: pick a choice, submit / next' },
+  { keys: ['Space'], what: 'Focus: pause / resume the timer' },
   { keys: ['?'], what: 'This help' },
   { keys: ['Esc'], what: 'Close dialogs and the palette' },
 ];
 
-const GO: Record<string, string> = { h: '#/', l: '#/m', r: '#/review', e: '#/exam', w: '#/workspace', n: '#/notes', s: '#/settings', f: '#/search' };
+const GO: Record<string, string> = { h: '#/', l: '#/m', r: '#/review', e: '#/exam', w: '#/workspace', n: '#/notes', s: '#/settings', f: '#/focus', a: '#/stats' };
 
 export function installShortcuts(app: App): () => void {
   let gAt = 0;

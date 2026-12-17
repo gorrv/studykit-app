@@ -1,5 +1,5 @@
-// Hash routes: #/  #/m  #/m/<module>/<section>?a=<anchor>  #/review?topic=  #/exam  #/search?q=  #/workspace  #/notes  #/settings
-export type RouteName = 'home' | 'library' | 'review' | 'exam' | 'search' | 'workspace' | 'notes' | 'settings' | 'notfound';
+// Hash routes: #/  #/m  #/m/<module>/<section>?a=<anchor>  #/review?topic=  #/exam  #/search?q=  #/workspace  #/notes  #/settings  #/focus  #/stats?days=
+export type RouteName = 'home' | 'library' | 'review' | 'exam' | 'search' | 'workspace' | 'notes' | 'settings' | 'focus' | 'stats' | 'notfound';
 
 export interface Route {
   name: RouteName;
@@ -16,7 +16,7 @@ export function parseRoute(hash: string): Route {
   const query = new URLSearchParams(qi >= 0 ? h.slice(qi + 1) : '');
   const segs = path.split('/').filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
   const head = segs[0] ?? '';
-  const map: Record<string, RouteName> = { '': 'home', m: 'library', library: 'library', review: 'review', exam: 'exam', search: 'search', workspace: 'workspace', notes: 'notes', settings: 'settings' };
+  const map: Record<string, RouteName> = { '': 'home', m: 'library', library: 'library', review: 'review', exam: 'exam', search: 'search', workspace: 'workspace', notes: 'notes', settings: 'settings', focus: 'focus', stats: 'stats' };
   const name = map[head] ?? 'notfound';
   return { name, parts: segs.slice(1), query, hash: '#' + h };
 }

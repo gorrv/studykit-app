@@ -1,5 +1,5 @@
 // Persistence. Tauri: invoke('load_state') / invoke('save_state', { json }). Browser: localStorage.
-import type { AppState, Attempt, ExamRecord, SrsCard } from './types';
+import type { AppState, Attempt, ExamRecord, FocusSession, SrsCard } from './types';
 
 export const STORAGE_KEY = 'studykit-app-state';
 
@@ -12,7 +12,8 @@ export function defaultState(): AppState {
     notes: {},
     pins: [],
     exams: [],
-    settings: { theme: 'dark', dailyGoal: 20, examMinutes: 30 },
+    sessions: [],
+    settings: { theme: 'dark', dailyGoal: 20, examMinutes: 30, onboarded: false, focusMinutes: 25, breakMinutes: 5 },
   };
 }
 
@@ -45,11 +46,23 @@ export function normalizeState(raw: unknown): AppState {
   if (isObj(raw.notes)) for (const [k, v] of Object.entries(raw.notes)) if (typeof v === 'string') s.notes[k] = v;
   if (Array.isArray(raw.pins)) s.pins = [...new Set(raw.pins.filter((p: unknown): p is string => typeof p === 'string'))];
   if (Array.isArray(raw.exams)) s.exams = raw.exams.filter((e: any): e is ExamRecord => isObj(e) && typeof e.id === 'string' && typeof e.at === 'number');
+  if (Array.isArray(raw.sessions)) {
+    s.sessions = raw.sessions.filter((x: any) => isObj(x) && typeof x.id === 'string' && typeof x.at === 'number').map((x: any): FocusSession => ({
+      id: x.id, at: x.at, planned: Math.max(1, num(x.planned, 25)), seconds: Math.max(0, num(x.seconds, 0)),
+      answered: Math.max(0, num(x.answered, 0)), right: Math.max(0, num(x.right, 0)), completed: x.completed === true,
+    }));
+  }
+  // State saved before the tour existed: anyone who has already used the app does not need it.
+  const used = s.attempts.length > 0 || Object.keys(s.visits).length > 0;
+  s.settings.onboarded = used;
   if (isObj(raw.settings)) {
     const st = raw.settings;
     if (st.theme === 'light' || st.theme === 'dark') s.settings.theme = st.theme;
     s.settings.dailyGoal = Math.max(1, Math.round(num(st.dailyGoal, s.settings.dailyGoal)));
     s.settings.examMinutes = Math.max(1, Math.round(num(st.examMinutes, s.settings.examMinutes)));
+    if (typeof st.onboarded === 'boolean') s.settings.onboarded = st.onboarded;
+    s.settings.focusMinutes = Math.min(180, Math.max(1, Math.round(num(st.focusMinutes, s.settings.focusMinutes))));
+    s.settings.breakMinutes = Math.min(60, Math.max(1, Math.round(num(st.breakMinutes, s.settings.breakMinutes))));
   }
   return s;
 }

@@ -4,6 +4,7 @@ import type { Route } from '../router';
 import { setNote } from '../../core';
 import { actions, esc, plural, relTime } from '../dom';
 import { icon } from '../icons';
+import { emptyState } from '../illustrations';
 import { renderMarkdown } from '../markdown';
 import { modal } from '../toast';
 
@@ -24,7 +25,8 @@ export function renderNotes(app: App, root: HTMLElement, _route: Route): () => v
     const shown = notes.filter((n) => !f || n.text.toLowerCase().includes(f) || n.sectionTitle.toLowerCase().includes(f) || n.moduleTitle.toLowerCase().includes(f));
     root.querySelector('[data-role=count]')!.textContent = `${plural(notes.length, 'note')} across ${plural(new Set(notes.map((n) => n.module)).size, 'module')}`;
     if (!notes.length) {
-      list.innerHTML = `<div class="empty big">${icon('notes', 40)}<h2>No notes yet</h2><p>Open any section in the <a href="#/m">Library</a> and press <kbd>n</kbd> (or the pencil button) to write notes beside it. Markdown is supported.</p></div>`;
+      list.innerHTML = emptyState({ art: 'notes', big: true, title: 'No notes yet', body: 'Open any section in the <a href="#/m">Library</a> and press <kbd>n</kbd> (or the pencil button) to write notes beside it. Markdown is supported.',
+        actions: `<a class="btn primary" href="#/m">${icon('book', 16)} Open the library</a>` });
       return;
     }
     if (!shown.length) { list.innerHTML = `<p class="empty-inline">No note matches “${esc(filter)}”.</p>`; return; }

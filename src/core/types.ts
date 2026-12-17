@@ -61,7 +61,27 @@ export interface ExamRecord {
   byTopic: Record<string, { right: number; total: number }>;
 }
 
-export interface Settings { theme: 'dark' | 'light'; dailyGoal: number; examMinutes: number; }
+export interface Settings {
+  theme: 'dark' | 'light';
+  dailyGoal: number;
+  examMinutes: number;
+  /** First-run tour finished or dismissed. */
+  onboarded: boolean;
+  /** Focus (Pomodoro) session length and break length, minutes. */
+  focusMinutes: number;
+  breakMinutes: number;
+}
+
+/** A finished (or stopped) focus session. */
+export interface FocusSession {
+  id: string;
+  at: number;        // start, epoch ms
+  planned: number;   // planned focus minutes
+  seconds: number;   // focused seconds actually spent (pauses excluded)
+  answered: number;  // questions answered during the session
+  right: number;
+  completed: boolean; // ran to the end rather than being stopped early
+}
 
 export interface AppState {
   version: 1;
@@ -71,6 +91,7 @@ export interface AppState {
   notes: Record<string, string>;   // `${module}:${section}` -> markdown
   pins: string[];                  // `${module}:${section}`
   exams: ExamRecord[];
+  sessions: FocusSession[];
   settings: Settings;
 }
 

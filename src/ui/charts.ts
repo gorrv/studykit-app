@@ -95,7 +95,7 @@ export function barChart(rows: BarRow[], width = 560): string {
 export interface LinePoint { at: number; value: number; label?: string; } // value 0..100
 
 /** Score-over-time line chart (0–100 %). */
-export function lineChart(points: LinePoint[], width = 560, height = 180): string {
+export function lineChart(points: LinePoint[], width = 560, height = 180, ariaLabel = 'Exam scores over time'): string {
   if (!points.length) return '';
   const pl = 34, pr = 12, pt = 12, pb = 26;
   const iw = width - pl - pr, ih = height - pt - pb;
@@ -107,7 +107,7 @@ export function lineChart(points: LinePoint[], width = 560, height = 180): strin
   const dots = points.map((p, i) => `<circle cx="${xs(i).toFixed(1)}" cy="${ys(p.value).toFixed(1)}" r="4" class="lc-dot"><title>${esc(p.label ?? new Date(p.at).toLocaleDateString())}: ${Math.round(p.value)}%</title></circle>`).join('');
   const step = Math.max(1, Math.ceil(points.length / 6));
   const xl = points.map((p, i) => (i % step === 0 || i === points.length - 1) ? `<text x="${xs(i).toFixed(1)}" y="${height - 6}" text-anchor="middle" class="lc-axis">${esc(new Date(p.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}</text>` : '').join('');
-  return `<svg class="linechart" viewBox="0 0 ${width} ${height}" width="100%" preserveAspectRatio="xMinYMin meet" role="img" aria-label="Exam scores over time">
+  return `<svg class="linechart" viewBox="0 0 ${width} ${height}" width="100%" preserveAspectRatio="xMinYMin meet" role="img" aria-label="${esc(ariaLabel)}">
   ${grid}<path d="${area}" class="lc-area"/><path d="${path}" class="lc-line"/>${dots}${xl}</svg>`;
 }
 
@@ -120,4 +120,34 @@ export function sparkline(values: number[], width = 120, height = 28): string {
     const hgt = Math.max(v ? 2 : 1, (v / max) * (height - 2));
     return `<rect x="${(i * bw + 1).toFixed(1)}" y="${(height - hgt).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${hgt.toFixed(1)}" rx="1.5" class="${v ? 'spark-on' : 'spark-off'}"/>`;
   }).join('')}</svg>`;
+}
+
+const HOUR_LABELS = ['12a', '3a', '6a', '9a', '12p', '3p', '6p', '9p'];
+
+/** Weekday (rows, Monday first) × hour (columns) heatmap of counts. */
+export function hourGrid(grid: number[][]): string {
+  const cell = 16, gap = 3, left = 32, top = 4, bottom = 18;
+  const w = left + 24 * (cell + gap), h = top + 7 * (cell + gap) + bottom;
+  const max = Math.max(1, ...grid.flat());
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const parts: string[] = [];
+  grid.forEach((row, r) => {
+    parts.push(`<text x="0" y="${top + r * (cell + gap) + cell - 4}" class="hm-dow">${days[r]}</text>`);
+    row.forEach((v, c) => {
+      const lvl = v === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((v / max) * 4)));
+      parts.push(`<rect x="${left + c * (cell + gap)}" y="${top + r * (cell + gap)}" width="${cell}" height="${cell}" rx="3" class="hm-cell hm-${lvl}" data-count="${v}"><title>${days[r]} ${String(c).padStart(2, '0')}:00 — ${v} question${v === 1 ? '' : 's'}</title></rect>`);
+    });
+  });
+  HOUR_LABELS.forEach((t, i) => parts.push(`<text x="${left + i * 3 * (cell + gap)}" y="${h - 4}" class="hm-month">${t}</text>`));
+  return `<svg class="hourgrid" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Questions by weekday and hour">${parts.join('')}</svg>`;
+}
+
+export interface StackPart { key: string; label: string; value: number; color: string; }
+
+/** One horizontal 100% stacked bar with a legend underneath (HTML, so it wraps nicely). */
+export function stackedBar(parts: StackPart[]): string {
+  const total = parts.reduce((a, p) => a + p.value, 0);
+  const segs = parts.filter((p) => p.value > 0).map((p) => `<span class="stack-seg" data-key="${esc(p.key)}" style="flex-grow:${p.value};background:${p.color}" title="${esc(p.label)}: ${p.value}"></span>`).join('');
+  const legend = parts.map((p) => `<span class="stack-key" data-key="${esc(p.key)}"><i style="background:${p.color}"></i>${esc(p.label)} <b>${p.value}</b>${total ? ` <span class="muted">${Math.round((100 * p.value) / total)}%</span>` : ''}</span>`).join('');
+  return `<div class="stack" role="img" aria-label="${esc(parts.map((p) => `${p.label} ${p.value}`).join(', '))}"><div class="stack-bar">${segs || '<span class="stack-seg empty" style="flex-grow:1"></span>'}</div><div class="stack-legend">${legend}</div></div>`;
 }

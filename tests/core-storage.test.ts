@@ -36,7 +36,8 @@ describe('storage (browser fallback)', () => {
     expect(s.attempts).toEqual([{ at: 1, module: 'm', topicKey: 't', ok: true, source: 'practice' }]);
     expect(s.cards['m:t']).toEqual({ key: 'm:t', ease: 1.3, interval: 3, reps: 2, lapses: 0, due: 5, last: null });
     expect(s.pins).toEqual(['a']);
-    expect(s.settings).toEqual({ theme: 'light', dailyGoal: 1, examMinutes: 30 });
+    expect(s.settings).toEqual({ theme: 'light', dailyGoal: 1, examMinutes: 30, onboarded: true, focusMinutes: 25, breakMinutes: 5 });
+    expect(s.sessions).toEqual([]);
     expect(s.visits).toEqual({ y: 2 });
     expect(normalizeState(null)).toEqual(defaultState());
   });
@@ -122,5 +123,33 @@ describe('bus', () => {
     b.emit('a', 3);
     expect(got).toEqual([3]);
     expect(err).toHaveBeenCalled();
+  });
+});
+
+describe('state migration (tour, focus sessions)', () => {
+  it('old state without the new fields loads with defaults; existing users skip the tour', async () => {
+    const { normalizeState: norm, defaultState: def } = await import('../src/core');
+    const old = { version: 1, attempts: [{ at: 1, module: 'm', topicKey: 't', ok: true, source: 'review' }], settings: { theme: 'dark', dailyGoal: 10, examMinutes: 20 } };
+    const s = norm(old);
+    expect(s.sessions).toEqual([]);
+    expect(s.settings).toEqual({ theme: 'dark', dailyGoal: 10, examMinutes: 20, onboarded: true, focusMinutes: 25, breakMinutes: 5 });
+    // a brand-new user sees the tour
+    expect(norm({ settings: { theme: 'light' } }).settings.onboarded).toBe(false);
+    expect(def().settings.onboarded).toBe(false);
+    // an explicit flag wins
+    expect(norm({ ...old, settings: { ...old.settings, onboarded: false } }).settings.onboarded).toBe(false);
+  });
+  it('repairs focus sessions and clamps focus settings', async () => {
+    const { normalizeState: norm } = await import('../src/core');
+    const s = norm({
+      sessions: [{ id: 'a', at: 5, planned: 25, seconds: 1500, answered: 3, right: 2, completed: true }, { id: 'b', at: 6 }, { nope: 1 }, 'x'],
+      settings: { focusMinutes: 0, breakMinutes: 9999 },
+    });
+    expect(s.sessions).toEqual([
+      { id: 'a', at: 5, planned: 25, seconds: 1500, answered: 3, right: 2, completed: true },
+      { id: 'b', at: 6, planned: 25, seconds: 0, answered: 0, right: 0, completed: false },
+    ]);
+    expect(s.settings.focusMinutes).toBe(1);
+    expect(s.settings.breakMinutes).toBe(60);
   });
 });

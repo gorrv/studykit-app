@@ -76,6 +76,18 @@ export function renderSettings(app: App, root: HTMLElement, _route: Route): () =
           <div><strong>Default exam length</strong><p class="muted small">Minutes preselected in exam mode.</p></div>
           <input class="input num" type="number" min="1" max="300" step="1" value="${st.examMinutes}" data-role="examMinutes" aria-label="Default exam minutes">
         </label>
+        <label class="setting">
+          <div><strong>Focus session</strong><p class="muted small">Minutes of study per focus block (Pomodoro), shortcut <kbd>g</kbd> <kbd>f</kbd>.</p></div>
+          <input class="input num" type="number" min="1" max="180" step="1" value="${st.focusMinutes}" data-role="focusMinutes" aria-label="Focus minutes">
+        </label>
+        <label class="setting">
+          <div><strong>Break</strong><p class="muted small">Minutes of break after each focus block.</p></div>
+          <input class="input num" type="number" min="1" max="60" step="1" value="${st.breakMinutes}" data-role="breakMinutes" aria-label="Break minutes">
+        </label>
+        <div class="setting">
+          <div><strong>Welcome tour</strong><p class="muted small">A one-minute introduction to the study loop and the keyboard.</p></div>
+          <button class="btn" data-action="tour">${icon('compass', 16)} Show the tour</button>
+        </div>
       </section>
       <section class="card">
         <header class="card-head"><h2>Your data</h2><span class="muted small" data-role="summary">${plural(s.attempts.length, 'answer')} · ${plural(Object.keys(s.cards).length, 'review card')} · ${plural(Object.keys(s.notes).length, 'note')} · ${plural(s.exams.length, 'exam')}</span></header>
@@ -101,6 +113,7 @@ export function renderSettings(app: App, root: HTMLElement, _route: Route): () =
   draw();
 
   const off = actions(root, {
+    tour: () => app.tour.open(),
     theme: (t) => { const th = t.dataset.theme === 'light' ? 'light' : 'dark'; if (th !== app.state.settings.theme) app.setTheme(th); draw(); },
     export: () => {
       download(exportFileName(app.now()), exportState(app.state), 'application/json');
@@ -111,6 +124,7 @@ export function renderSettings(app: App, root: HTMLElement, _route: Route): () =
       if (!ok) return;
       const fresh = defaultState();
       fresh.settings.theme = app.state.settings.theme;
+      fresh.settings.onboarded = true;
       replaceAppState(app, fresh);
       app.toast('All data reset', 'ok');
       draw();
@@ -119,8 +133,8 @@ export function renderSettings(app: App, root: HTMLElement, _route: Route): () =
   const onChange = async (e: Event) => {
     const t = e.target as HTMLInputElement;
     const role = t.dataset.role;
-    if (role === 'dailyGoal' || role === 'examMinutes') {
-      const max = role === 'dailyGoal' ? 500 : 300;
+    if (role === 'dailyGoal' || role === 'examMinutes' || role === 'focusMinutes' || role === 'breakMinutes') {
+      const max = { dailyGoal: 500, examMinutes: 300, focusMinutes: 180, breakMinutes: 60 }[role];
       const v = Math.round(Number(t.value));
       if (!Number.isFinite(v) || v < 1) { t.value = String(app.state.settings[role]); app.toast('Enter a whole number of at least 1', 'error'); return; }
       const val = Math.min(max, v);

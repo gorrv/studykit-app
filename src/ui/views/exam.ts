@@ -6,6 +6,7 @@ import { examAttempts, formatClock, isExpired, makeExamRecord, makeId, percent, 
 import { actions, esc, fmtDate, isTyping, plural } from '../dom';
 import { barChart, lineChart, ring } from '../charts';
 import { icon } from '../icons';
+import { moduleLook, modStyle } from '../modules';
 import { feedbackHtml, questionHtml } from '../question';
 import { modal } from '../toast';
 
@@ -240,8 +241,8 @@ function setupHtml(app: App, ctl: ExamController): string {
       <div class="module-picks">${mods.map((m) => {
         const on = ctl.modules.includes(m.id);
         const count = m.quizTopics.reduce((a, t) => a + t.count, 0);
-        return `<button class="pick${on ? ' on' : ''}" data-action="toggleModule" data-module="${esc(m.id)}" role="checkbox" aria-checked="${on}">
-          <span class="pick-box">${on ? icon('check', 14) : ''}</span><span class="pick-text"><strong>${esc(m.title)}</strong><span class="muted small">${plural(m.quizTopics.length, 'topic')} · ${count} generators</span></span></button>`;
+        return `<button class="pick${on ? ' on' : ''}" data-action="toggleModule" data-module="${esc(m.id)}" role="checkbox" aria-checked="${on}" style="${modStyle(m.id)}">
+          <span class="pick-box">${on ? icon('check', 14) : ''}</span><span class="mod-icon">${icon(moduleLook(m.id).icon, 14)}</span><span class="pick-text"><strong>${esc(m.title)}</strong><span class="muted small">${plural(m.quizTopics.length, 'topic')} · ${count} generators</span></span></button>`;
       }).join('') || '<p class="empty-inline">No module has quiz questions.</p>'}</div>
     </section>
     <section class="card exam-config">

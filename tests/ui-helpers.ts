@@ -50,6 +50,8 @@ export interface HarnessOptions {
   responder?: boolean;
   /** Section reported in the 'ready' message. */
   readySection?: string;
+  /** Show the first-run tour (default false in tests). */
+  tour?: boolean;
 }
 
 export const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
@@ -77,7 +79,7 @@ export function makeApp(o: HarnessOptions = {}): Harness {
   const posted: Harness['posted'] = [];
   const answers = new Map<string, string>();
   const app = new App({
-    root, catalog: o.catalog ?? fakeCatalog(), state: o.state ?? defaultState(), now: () => clock.t,
+    root, catalog: o.catalog ?? fakeCatalog(), state: o.state ?? defaultState(), now: () => clock.t, tour: o.tour ?? false,
     save: async (s) => { saved.push(s); }, autosaveMs: 5, readyTimeoutMs: 1500, requestTimeoutMs: 1500,
   });
   let seq = 0;

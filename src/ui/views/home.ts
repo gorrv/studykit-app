@@ -5,6 +5,9 @@ import { activityByDay, attemptsToday, dueCards, lastVisit, moduleStats, overall
 import { esc, pct, plural, relTime, sanitizeHtml } from '../dom';
 import { heatmap, ring } from '../charts';
 import { icon } from '../icons';
+import { illustration } from '../illustrations';
+import { moduleLook, modStyle } from '../modules';
+import { actions } from '../dom';
 
 export function greeting(now: number): string {
   const h = new Date(now).getHours();
@@ -21,7 +24,12 @@ export function renderHome(app: App, root: HTMLElement, _route: Route): () => vo
   const draw = () => { root.innerHTML = homeHtml(app); };
   draw();
   const off = app.bus.on('state', () => draw());
-  return off;
+  const offFocus = app.focusTimer.onChange(() => { if (root.querySelector('[data-role=focus-cta]')?.getAttribute('data-active') !== String(app.focusTimer.active)) draw(); });
+  const offA = actions(root, {
+    tour: () => app.tour.open(),
+    focus: () => { if (!app.focusTimer.active) app.focusTimer.start(); app.navigate('#/focus'); },
+  });
+  return () => { off(); offFocus(); offA(); };
 }
 
 function homeHtml(app: App): string {
@@ -42,10 +50,11 @@ function homeHtml(app: App): string {
   const goalDone = today >= goal;
 
   const welcome = fresh ? `<section class="card welcome">
+      <div class="welcome-art">${illustration('notes')}</div>
       <div><h2>${icon('sparkle', 20)} Welcome to StudyKit</h2>
       <p>Open a module from the <a href="#/m">Library</a> and work through its notes and tools. Every answer in a module's <b>Practice</b> tab is tracked here, and topics you miss come back in <a href="#/review">Review</a> on a spaced-repetition schedule.</p>
       <p class="muted small">Tip: press <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> to search everything, or <kbd>?</kbd> for all shortcuts.</p></div>
-      <div class="welcome-actions"><a class="btn primary" href="#/m">${icon('book', 16)} Open the library</a><a class="btn" href="#/review">${icon('review', 16)} Try a review</a></div>
+      <div class="welcome-actions"><a class="btn primary" href="#/m">${icon('book', 16)} Open the library</a><a class="btn" href="#/review">${icon('review', 16)} Try a review</a><button class="btn ghost" data-action="tour">${icon('compass', 16)} Take the tour</button></div>
     </section>` : '';
 
   const cont = last && app.mod(last.module) ? `<a class="card continue" href="#/m/${encodeURIComponent(last.module)}/${encodeURIComponent(last.section)}">
@@ -57,10 +66,10 @@ function homeHtml(app: App): string {
   const modCards = stats.map((m) => {
     const mod = app.mod(m.module)!;
     const read = m.totalSections ? m.visitedSections / m.totalSections : 0;
-    return `<article class="card module-card">
-      <header><a href="#/m/${encodeURIComponent(m.module)}" class="module-title">${esc(mod.title)}</a>${mod.year ? `<span class="chip">Year ${mod.year}</span>` : ''}</header>
+    return `<article class="card module-card mod-accent" style="${modStyle(m.module)}">
+      <header><span class="mod-badge">${icon(moduleLook(m.module).icon, 18)}</span><a href="#/m/${encodeURIComponent(m.module)}" class="module-title">${esc(mod.title)}</a>${mod.year ? `<span class="chip">Year ${mod.year}</span>` : ''}</header>
       <div class="module-rings">
-        <div class="ring-box">${ring(read, { size: 66, label: `${m.visitedSections}/${m.totalSections}`, color: 'var(--accent)', title: `${m.visitedSections} of ${m.totalSections} sections visited` })}<span>Sections read</span></div>
+        <div class="ring-box">${ring(read, { size: 66, label: `${m.visitedSections}/${m.totalSections}`, color: 'var(--mod)', title: `${m.visitedSections} of ${m.totalSections} sections visited` })}<span>Sections read</span></div>
         <div class="ring-box">${ring(m.accuracy, { size: 66, color: m.accuracy === null ? 'var(--muted)' : m.accuracy >= 0.8 ? 'var(--good)' : m.accuracy >= 0.5 ? 'var(--warn)' : 'var(--bad)', title: `Accuracy ${pct(m.accuracy)}` })}<span>${m.attempts ? plural(m.attempts, 'answer') : 'No answers yet'}</span></div>
       </div>
       <footer>
@@ -89,7 +98,10 @@ function homeHtml(app: App): string {
   return `<div class="home">
   <header class="page-head">
     <div><h1>${esc(greeting(now))}</h1><p class="muted">${esc(dateStr)}</p></div>
-    <button class="btn ghost search-hint" data-open-palette aria-label="Search">${icon('search', 16)} Search <kbd>⌘K</kbd></button>
+    <div class="row gap-s">
+      <button class="btn ghost search-hint" data-open-palette aria-label="Search">${icon('search', 16)} Search <kbd>⌘K</kbd></button>
+      <button class="btn${app.focusTimer.active ? ' focus-on' : ''}" data-action="focus" data-role="focus-cta" data-active="${app.focusTimer.active}">${icon('timer', 16)} ${app.focusTimer.active ? 'Focus running' : 'Focus session'}</button>
+    </div>
   </header>
   ${welcome}
   <section class="stat-row">
@@ -114,7 +126,7 @@ function homeHtml(app: App): string {
   </section>
   ${cont}
   <section class="card activity">
-    <header class="card-head"><h2>Activity</h2><span class="muted small">${plural(totalQ, 'question')} on ${plural(activeDays, 'day')} in the last 12 weeks</span></header>
+    <header class="card-head"><h2>Activity</h2><span class="muted small">${plural(totalQ, 'question')} on ${plural(activeDays, 'day')} in the last 12 weeks</span><a class="btn small ghost" href="#/stats">${icon('chart', 14)} Statistics</a></header>
     <div class="heatmap-wrap">${heatmap(days, goal)}</div>
     <div class="legend muted small">Less <i class="hm-cell hm-0"></i><i class="hm-cell hm-1"></i><i class="hm-cell hm-2"></i><i class="hm-cell hm-3"></i><i class="hm-cell hm-4"></i> More (goal ${goal}/day)</div>
   </section>

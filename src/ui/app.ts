@@ -1,6 +1,6 @@
 // The application shell: state, persistence, frames, routing, nav rail, palette, shortcuts.
 import type { AppState, Catalog, CatalogModule, SearchIndex } from '../core';
-import { buildIndex, createAutosave, createBus, recordAttempt, recordVisit, saveState, type Autosave, type Bus } from '../core';
+import { buildIndex, celebrations, createAutosave, createBus, recordAttempt, recordVisit, saveState, type Autosave, type Bus, type Celebration } from '../core';
 import { actions, el, esc, qs } from './dom';
 import { FrameHost, type BridgeMessage, type FrameRec } from './frames';
 import { icon } from './icons';
@@ -16,11 +16,16 @@ import { renderSearchPage } from './views/search';
 import { WorkspaceView } from './views/workspace';
 import { renderNotes } from './views/notes';
 import { renderSettings } from './views/settings';
+import { renderFocus } from './views/focus';
+import { renderStats } from './views/stats';
+import { FocusController } from './focus';
+import { Tour } from './tour';
 
 export interface UiEvents extends Record<string, unknown> {
   state: AppState;
   frameSection: { rec: FrameRec; section: string };
   attempt: { module: string; topicKey: string; ok: boolean };
+  celebrate: Celebration;
 }
 
 export interface AppOptions {
@@ -33,6 +38,8 @@ export interface AppOptions {
   /** Frame request timeouts (tests use small values). */
   readyTimeoutMs?: number;
   requestTimeoutMs?: number;
+  /** Show the first-run tour when settings.onboarded is false (default true; tests turn it off). */
+  tour?: boolean;
 }
 
 type Cleanup = void | (() => void);
@@ -42,7 +49,9 @@ const NAV: { name: RouteName; hash: string; label: string; icon: string; key: st
   { name: 'home', hash: '#/', label: 'Home', icon: 'home', key: 'g h' },
   { name: 'library', hash: '#/m', label: 'Library', icon: 'book', key: 'g l' },
   { name: 'review', hash: '#/review', label: 'Review', icon: 'review', key: 'g r' },
+  { name: 'focus', hash: '#/focus', label: 'Focus', icon: 'timer', key: 'g f' },
   { name: 'exam', hash: '#/exam', label: 'Exam', icon: 'exam', key: 'g e' },
+  { name: 'stats', hash: '#/stats', label: 'Stats', icon: 'chart', key: 'g a' },
   { name: 'workspace', hash: '#/workspace', label: 'Workspace', icon: 'split', key: 'g w' },
   { name: 'notes', hash: '#/notes', label: 'Notes', icon: 'notes', key: 'g n' },
   { name: 'search', hash: '#/search', label: 'Search', icon: 'search', key: '/' },
@@ -55,6 +64,8 @@ const VIEWS: Partial<Record<RouteName, ViewFn>> = {
   search: renderSearchPage,
   notes: renderNotes,
   settings: renderSettings,
+  focus: renderFocus,
+  stats: renderStats,
 };
 
 export class App {
@@ -67,6 +78,8 @@ export class App {
   readonly palette: Palette;
   readonly library: LibraryView;
   readonly workspace: WorkspaceView;
+  readonly focusTimer: FocusController;
+  readonly tour: Tour;
   readonly toast: (text: string, kind?: ToastKind, ms?: number) => void;
   route: Route = parseRoute('#/');
   review: ReviewSession | null = null;
@@ -79,12 +92,15 @@ export class App {
   private cleanup: Cleanup = undefined;
   private lastHash: string | null = null;
   private disposers: (() => void)[] = [];
+  private showTour: boolean;
+  private enterTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(o: AppOptions) {
     this.root = o.root;
     this.catalog = o.catalog;
     this._state = o.state;
     this.now = o.now ?? (() => Date.now());
+    this.showTour = o.tour !== false;
     this.autosave = createAutosave(() => this._state, o.autosaveMs ?? 800, o.save ?? saveState);
 
     this.root.innerHTML = '';
@@ -92,6 +108,7 @@ export class App {
     const rail = el(`<nav class="rail" aria-label="Main">
       <a class="rail-logo" href="#/" aria-label="StudyKit home"><span class="logo-mark">S</span></a>
       <ul>${NAV.map((n) => `<li><a class="rail-item" href="${n.hash}" data-route="${n.name}" title="${esc(n.label)} (${esc(n.key)})" aria-label="${esc(n.label)}">${icon(n.icon, 20)}<span>${esc(n.label)}</span></a></li>`).join('')}</ul>
+      <a class="focus-pill" href="#/focus" hidden aria-label="Focus timer"><span class="focus-pill-dot"></span><span class="focus-pill-time">0:00</span></a>
       <div class="rail-bottom">
         <button class="rail-item" data-action="theme" title="Toggle theme" aria-label="Toggle theme">${icon('moon', 20, 'when-dark')}${icon('sun', 20, 'when-light')}<span>Theme</span></button>
         <button class="rail-item" data-action="help" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">${icon('keyboard', 20)}<span>Keys</span></button>
@@ -123,6 +140,8 @@ export class App {
     this.library = new LibraryView(this, libEl);
     this.workspace = new WorkspaceView(this, wsEl);
     this.palette = new Palette(this);
+    this.focusTimer = new FocusController(this);
+    this.tour = new Tour(this);
     this.disposers.push(installShortcuts(this));
     const onOpenPalette = (e: Event) => {
       const t = (e.target as HTMLElement | null)?.closest?.('[data-open-palette]');
@@ -142,9 +161,24 @@ export class App {
 
   /** Replace the state (or apply a reducer), schedule a save, notify listeners. */
   commit(next: AppState | ((s: AppState) => AppState)): void {
+    const prev = this._state;
     this._state = typeof next === 'function' ? next(this._state) : next;
     this.autosave.schedule();
     this.bus.emit('state', this._state);
+    this.checkCelebrations(prev, this._state);
+  }
+
+  /** Daily goal reached / streak milestone — only for answers given just now (not for imports). */
+  private checkCelebrations(prev: AppState, next: AppState): void {
+    if (next.attempts === prev.attempts || next.attempts.length - prev.attempts.length > 500) return;
+    const now = this.now();
+    const newest = next.attempts[next.attempts.length - 1];
+    if (!newest || newest === prev.attempts[prev.attempts.length - 1] || now - newest.at > 120_000) return;
+    for (const c of celebrations(prev, next, now)) {
+      this.bus.emit('celebrate', c);
+      if (c.kind === 'goal') this.toast(`Daily goal reached — ${c.goal} questions today. Nice work!`, 'celebrate', 4500);
+      else this.toast(`${c.days}-day streak! Keep it going tomorrow.`, 'celebrate', 4500);
+    }
   }
 
   mod(id: string): CatalogModule | undefined {
@@ -237,7 +271,11 @@ export class App {
     this.teardownPage();
     this.mainEl.dataset.view = route.name;
     const view = VIEWS[route.name];
-    this.pageEl.className = `page view-${route.name}`;
+    this.pageEl.className = `page view-${route.name}${prev.name !== route.name ? ' enter' : ''}`;
+    if (prev.name !== route.name) {
+      clearTimeout(this.enterTimer);
+      this.enterTimer = setTimeout(() => this.pageEl.classList.remove('enter'), 600);
+    }
     if (!view) {
       this.pageEl.innerHTML = `<div class="empty big"><h1>Nothing here</h1><p>That page does not exist.</p><a class="btn primary" href="#/">Go home</a></div>`;
       return;
@@ -271,12 +309,16 @@ export class App {
 
   start(): void {
     this.render(true);
+    if (this.showTour && !this._state.settings.onboarded) this.tour.open();
   }
 
   destroy(): void {
     this.teardownPage();
     this.exam?.dispose();
     this.palette.close();
+    this.tour.close();
+    clearTimeout(this.enterTimer);
+    this.focusTimer.destroy();
     this.library.hide();
     this.workspace.destroy();
     for (const d of this.disposers) d();

@@ -9,6 +9,7 @@ import type { FrameRec } from '../frames';
 import { icon } from '../icons';
 import { renderMarkdown } from '../markdown';
 import { ring } from '../charts';
+import { moduleLook, modStyle } from '../modules';
 
 const NOTES_OPEN_KEY = 'studykit-ui-notes-open';
 const NOTES_MODE_KEY = 'studykit-ui-notes-mode';
@@ -220,8 +221,8 @@ export class LibraryView {
         const st = stats.find((x) => x.module === m.id)!;
         const read = st.totalSections ? st.visitedSections / st.totalSections : 0;
         const topics = m.sections.filter((x) => x.kind === 'topic');
-        return `<a class="card lib-card" href="#/m/${encodeURIComponent(m.id)}">
-          <div class="lib-card-top">${ring(read, { size: 54, stroke: 6, title: `${Math.round(read * 100)}% of sections visited` })}
+        return `<a class="card lib-card mod-accent" href="#/m/${encodeURIComponent(m.id)}" style="${modStyle(m.id)}">
+          <div class="lib-card-top"><span class="mod-badge">${icon(moduleLook(m.id).icon, 20)}</span>${ring(read, { size: 54, stroke: 6, color: 'var(--mod)', title: `${Math.round(read * 100)}% of sections visited` })}
             <div><h3>${esc(m.title)}</h3><span class="muted small">${m.year ? `Year ${m.year} · ` : ''}${plural(topics.length, 'topic')} · ${plural(m.tools.length, 'tool')} · ${plural(m.quizTopics.length, 'quiz topic')}</span></div></div>
           <ol class="lib-card-topics">${topics.slice(0, 5).map((t) => `<li class="${s.visits[sectionKey(m.id, t.id)] ? 'seen' : ''}">${esc(t.title)}</li>`).join('')}${topics.length > 5 ? `<li class="more">+ ${topics.length - 5} more</li>` : ''}</ol>
           <span class="muted small">${st.attempts ? `${pct(st.accuracy)} right over ${plural(st.attempts, 'answer')}` : 'Not practised yet'}</span>
@@ -256,7 +257,8 @@ export class LibraryView {
     this.listEl.innerHTML = (pinned.length ? `<div class="lib-group">Pinned</div>${pinned.map(row).join('')}` : '')
       + `<div class="lib-group">Sections</div>` + (all.length ? all.map(row).join('') : `<p class="empty-inline small">No section matches “${esc(f)}”.</p>`);
     const visited = mod.sections.filter((x) => s.visits[sectionKey(mod.id, x.id)] !== undefined).length;
-    qs(this.host, '[data-role=progress]').innerHTML = `<div class="meter"><span style="width:${mod.sections.length ? Math.round((100 * visited) / mod.sections.length) : 0}%"></span></div><span class="muted small">${visited}/${mod.sections.length} sections visited</span>`;
+    qs(this.host, '.lib-side').setAttribute('style', modStyle(mod.id));
+    qs(this.host, '[data-role=progress]').innerHTML = `<div class="meter mod"><span style="width:${mod.sections.length ? Math.round((100 * visited) / mod.sections.length) : 0}%"></span></div><span class="muted small">${visited}/${mod.sections.length} sections visited</span>`;
   }
 
   private renderBar(): void {

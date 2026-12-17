@@ -11,7 +11,7 @@ function seeded() {
   s.attempts = [{ at: 1000, module: 'alpha', topicKey: 'regex', ok: true, source: 'practice' }];
   s.notes = { 'alpha:topic1': '# hi' };
   s.pins = ['alpha:topic1'];
-  s.settings = { theme: 'light', dailyGoal: 7, examMinutes: 45 };
+  s.settings = { ...s.settings, theme: 'light', dailyGoal: 7, examMinutes: 45, onboarded: true, focusMinutes: 50, breakMinutes: 10 };
   s.cards = { 'alpha:regex': { key: 'alpha:regex', ease: 2.6, interval: 1, reps: 1, lapses: 0, due: 5, last: 1 } };
   s.exams = [{ id: 'e1', at: 10, minutes: 30, modules: ['alpha'], total: 2, right: 1, byTopic: { 'alpha:regex': { right: 1, total: 2 } } }];
   return s;

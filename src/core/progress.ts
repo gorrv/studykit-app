@@ -1,5 +1,5 @@
 // Progress reducers (immutable: they always return a new state object and never mutate inputs) and stats.
-import type { AppState, Attempt, Catalog, ExamRecord, Settings } from './types';
+import type { AppState, Attempt, Catalog, ExamRecord, FocusSession, Settings } from './types';
 import { cardKey, sectionKey } from './types';
 import { DAY_MS, grade, newCard } from './srs';
 
@@ -48,6 +48,14 @@ export function isPinned(state: AppState, module: string, section: string): bool
 
 export function recordExam(state: AppState, rec: ExamRecord): AppState {
   return { ...state, exams: [...state.exams, rec] };
+}
+
+/** Keep at most this many focus sessions (oldest dropped). */
+export const MAX_SESSIONS = 2000;
+
+export function recordFocusSession(state: AppState, f: FocusSession): AppState {
+  const sessions = [...state.sessions, f];
+  return { ...state, sessions: sessions.length > MAX_SESSIONS ? sessions.slice(sessions.length - MAX_SESSIONS) : sessions };
 }
 
 export function updateSettings(state: AppState, patch: Partial<Settings>): AppState {
