@@ -1,0 +1,21 @@
+[package]
+name = "studykit-app"
+version = "0.1.0"
+description = "StudyKit — revision modules, spaced repetition and exam practice on the desktop"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+# The `_lib` suffix avoids a name clash with the binary on Windows (Tauri v2 template convention).
+name = "studykit_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+studykit-core = { path = "../crates/studykit-core" }

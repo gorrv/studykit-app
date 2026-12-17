@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/modules/
+public/catalog.json
+src-tauri/target/
+target/
+.DS_Store
