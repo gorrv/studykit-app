@@ -11,6 +11,9 @@ jobs:
   web:
     name: Front end (types, tests, build)
     runs-on: ubuntu-latest
+    env:
+      STUDYKIT_DIR: ${{ github.workspace }}/studykit
+      TZ: Europe/London
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -44,6 +47,8 @@ jobs:
     needs: [web, rust]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: macos-latest
+    env:
+      STUDYKIT_DIR: ${{ github.workspace }}/studykit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
