@@ -1,0 +1,81 @@
+    <section id="topic4" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Topic 04</div>
+        <h1>A Toy RSA</h1>
+        <div class="topic-subtitle">everything from the first three topics, in five lines</div>
+      </div>
+
+      <h2 id="t4-idea">Public keys</h2>
+      <p>With ordinary (symmetric) encryption both sides need the same secret key, which they somehow have to share first.
+      Public-key encryption splits the key in two: a <strong>public key</strong> that anyone may use to encrypt, and a
+      <strong>private key</strong> needed to decrypt. Publishing the first must not reveal the second. RSA (Rivest, Shamir and
+      Adleman, 1977) builds such a pair from a problem that is easy one way and hard the other: multiplying two large primes is
+      instant, but recovering them from their product is, as far as anyone knows, infeasible.</p>
+
+      <h2 id="t4-keys">Making a key pair</h2>
+      <ol>
+        <li>Choose two distinct primes p and q, and let <strong>n = pq</strong>.</li>
+        <li>Compute <strong>φ(n) = (p − 1)(q − 1)</strong> — easy if you know p and q, apparently hard otherwise.</li>
+        <li>Choose an exponent e with 1 &lt; e &lt; φ(n) and gcd(e, φ(n)) = 1. (65537 is the usual choice.)</li>
+        <li>Compute <strong>d = e⁻¹ mod φ(n)</strong> with the extended Euclidean algorithm.</li>
+        <li>Publish (n, e). Keep d — and destroy p, q and φ(n), each of which gives d away.</li>
+      </ol>
+      <p>To encrypt a message m, encoded as a number 0 ≤ m &lt; n: <strong>c = m<sup>e</sup> mod n</strong>. To decrypt:
+      <strong>m = c<sup>d</sup> mod n</strong>. Both are single square-and-multiply runs.</p>
+
+      <h2 id="t4-why">Why decryption works</h2>
+      <p>Since e·d ≡ 1 (mod φ(n)), we have e·d = 1 + k·φ(n) for some k. Then c<sup>d</sup> = m<sup>ed</sup> = m · (m<sup>φ(n)</sup>)<sup>k</sup>.
+      When m is coprime to n, Euler's theorem makes the bracket 1, leaving m. (When m shares a factor with n the result still holds —
+      apply Fermat modulo p and modulo q separately and combine — but such an m would also reveal a factor of n, so it never
+      happens by accident.)</p>
+
+      <h3 id="t4-tool">🛠️ Interactive: RSA, end to end</h3>
+      <p>Choose primes, an exponent and a message. Every derived value is shown with the check that justifies it. Feed it
+      something invalid — a composite p, p = q, an e that shares a factor with φ(n) — and the tool says precisely which
+      requirement failed.</p>
+      <div class="tool" data-run="rsaTool">
+        <div class="tool-header">
+          <span class="tool-badge">Cryptosystem</span>
+          <h3>Generate, encrypt, decrypt</h3>
+        </div>
+        <div class="tool-desc">Primes up to 50,000. The message must be smaller than n.</div>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="rs-preset">examples</label>
+            <select id="rs-preset" onchange="rsaPreset(this)">
+              <option value="">— choose —</option>
+              <option value="61,53,17,1234">small and valid</option>
+              <option value="1009,2003,65537,424242">the usual e = 65537</option>
+              <option value="61,53,15,1234">e shares a factor with φ(n)</option>
+              <option value="91,53,17,1234">p is not prime</option>
+              <option value="53,53,17,1234">p = q</option>
+            </select>
+          </div>
+          <div class="tool-field"><label for="rs-p">p</label><input type="number" id="rs-p" value="61" style="width:100px;"></div>
+          <div class="tool-field"><label for="rs-q">q</label><input type="number" id="rs-q" value="53" style="width:100px;"></div>
+          <div class="tool-field"><label for="rs-e">e</label><input type="number" id="rs-e" value="17" style="width:100px;"></div>
+          <div class="tool-field"><label for="rs-m">message m</label><input type="number" id="rs-m" value="1234" style="width:120px;"></div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="rs-output" class="tool-output"></div>
+      </div>
+
+      <h2 id="t4-real">What real RSA adds</h2>
+      <p>The scheme above is "textbook RSA", and it is insecure as it stands, for reasons that have nothing to do with factoring:</p>
+      <ul>
+        <li><strong>It is deterministic.</strong> The same message always gives the same ciphertext, so an eavesdropper can
+        confirm guesses — "is the answer yes or no?" — by encrypting both and comparing. Real systems pad the message with
+        fresh randomness first (OAEP).</li>
+        <li><strong>It is malleable.</strong> Multiplying a ciphertext by x<sup>e</sup> multiplies the hidden message by x, without
+        knowing it.</li>
+        <li><strong>Size matters.</strong> Moduli are at least 2048 bits (over 600 decimal digits) so that the best known factoring
+        algorithms are out of reach.</li>
+        <li><strong>Implementation matters.</strong> Constant-time exponentiation (topic 3), good random primes, and the Chinese
+        remainder theorem to speed up decryption roughly fourfold.</li>
+      </ul>
+      <div class="callout tip">
+        <div class="callout-label">The whole module in one sentence</div>
+        Euclid finds the private key, Euler explains why it works, square-and-multiply makes it fast, and the difficulty of
+        factoring is all that keeps it private.
+      </div>
+    </section>

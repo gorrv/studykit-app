@@ -1,0 +1,61 @@
+    <section id="topic3" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Topic 03</div>
+        <h1>Powers, Fast</h1>
+        <div class="topic-subtitle">a 2048-bit exponent in about three thousand multiplications</div>
+      </div>
+
+      <h2 id="t3-naive">Why naive powering fails</h2>
+      <p>RSA computes m<sup>e</sup> mod n where e (for decryption, d) is about as large as n — hundreds of digits. Two naive
+      approaches both fail. Computing m<sup>e</sup> first and reducing at the end produces a number with more digits than
+      there are atoms in the universe. Multiplying by m one step at a time, reducing as you go, keeps the numbers small but
+      needs e − 1 multiplications, which for a 600-digit e will not finish before the sun burns out.</p>
+
+      <h2 id="t3-sqm">Square and multiply</h2>
+      <p>Write the exponent in binary and read it from the most significant bit. Keep a running value x = m<sup>k</sup>, where
+      k is the binary prefix read so far. Reading one more bit turns k into 2k or 2k + 1, so:</p>
+      <ul>
+        <li>every bit: <strong>square</strong> — x ← x² (now x = m<sup>2k</sup>);</li>
+        <li>if the bit is 1: also <strong>multiply</strong> — x ← x·m (now x = m<sup>2k+1</sup>).</li>
+      </ul>
+      <p>Reduce mod n after every operation. A b-bit exponent costs b − 1 squarings and at most b − 1 multiplications: for a
+      2048-bit exponent, at most about 4,000 modular multiplications instead of 2<sup>2048</sup>. This is the same halving
+      trick as binary search, applied to exponents.</p>
+
+      <div class="callout warn">
+        <div class="callout-label">A side channel</div>
+        The multiply happens only on 1-bits. If an attacker can time each step or watch power consumption, the sequence of
+        squarings and multiplies spells out the secret exponent bit by bit. Real implementations do the same work for every
+        bit ("constant-time" exponentiation) for exactly this reason.
+      </div>
+
+      <h3 id="t3-metool">🛠️ Interactive: bit by bit</h3>
+      <div class="tool" data-run="modexpTool">
+        <div class="tool-header">
+          <span class="tool-badge">Algorithm</span>
+          <h3>Square-and-multiply</h3>
+        </div>
+        <div class="tool-desc">Base, exponent and modulus up to a billion. Intermediate products are exact (the engine uses big integers for them).</div>
+        <div class="tool-controls">
+          <div class="tool-field"><label for="me-b">base</label><input type="number" id="me-b" value="7" style="width:120px;"></div>
+          <div class="tool-field"><label for="me-e">exponent</label><input type="number" id="me-e" value="560" style="width:140px;"></div>
+          <div class="tool-field"><label for="me-m">modulus</label><input type="number" id="me-m" value="561" style="width:140px;"></div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="me-output" class="tool-output"></div>
+      </div>
+
+      <h2 id="t3-fermat">Fermat and Euler</h2>
+      <p>Powers modulo n are periodic, and the period is controlled by φ(n):</p>
+      <div class="callout exam">
+        <div class="callout-label">Euler's theorem</div>
+        If gcd(a, n) = 1 then a<sup>φ(n)</sup> ≡ 1 (mod n). For a prime p this is Fermat's little theorem: a<sup>p−1</sup> ≡ 1 (mod p).
+      </div>
+      <p>The reason is the clock picture from topic 2: multiplying all φ(n) units by a just permutes them, so the product of
+      all units equals a<sup>φ(n)</sup> times itself, and the product can be cancelled because it is a unit.</p>
+      <p>Two consequences. First, exponents can be reduced modulo φ(n): 3<sup>1000</sup> mod 7 is 3<sup>1000 mod 6</sup> =
+      3⁴ = 81 ≡ 4. Second, Fermat gives a cheap <em>compositeness</em> test: if a<sup>n−1</sup> ≢ 1 (mod n), then n is certainly
+      not prime. The converse fails — the default input above is 7<sup>560</sup> mod 561, which is 1 although 561 = 3·11·17.
+      Numbers like 561 that fool the test for every coprime base are called Carmichael numbers, and they are why practical
+      primality tests (Miller–Rabin) check a little more.</p>
+    </section>

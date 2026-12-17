@@ -1,0 +1,59 @@
+    <section id="cram" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Revision</div>
+        <h1>Cram sheet</h1>
+        <div class="topic-subtitle">the whole pipeline on one page</div>
+      </div>
+
+      <div class="cram-grid">
+        <div class="cram-card">
+          <h3>Regular expressions</h3>
+          <ul>
+            <li>Built from symbols, ε, ∅ with <span class="term">|</span>, concatenation and <span class="term">*</span>.</li>
+            <li>r+ = rr*, r? = r|ε. Precedence: postfix, then concatenation, then |.</li>
+            <li>(a|b)* is every word; a*|b* is only the uniform ones.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>NFAs</h3>
+          <ul>
+            <li>Many or no arrows per symbol, plus ε-arrows; accept if <em>some</em> path accepts.</li>
+            <li>Simulate with sets: closure → move → closure → …</li>
+            <li>Thompson: symbol 2 states, rs |r|+|s|, r|s and r* add 2. Linear size, ≤ 2 arrows out of any state.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Subset construction</h3>
+          <ul>
+            <li>DFA state = set of NFA states; start = closure of the NFA start.</li>
+            <li>δ(D, c) = closure(move(D, c)); accepting if the set contains an NFA accept state.</li>
+            <li>Only reachable sets are built; ∅ is the dead state.</li>
+            <li>Worst case 2ⁿ states — "k-th symbol from the end" needs 2<sup>k</sup>.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Minimisation</h3>
+          <ul>
+            <li>p, q indistinguishable ⇔ every word leads both to accept or both to reject.</li>
+            <li>Moore: split {accept, reject} until symbols never separate a block.</li>
+            <li>The minimal DFA is unique (Myhill–Nerode): a canonical form for the language.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Equivalence</h3>
+          <ul>
+            <li>BFS over pairs of states from (start₁, start₂).</li>
+            <li>A reachable pair with different verdicts gives a shortest counterexample word.</li>
+            <li>None reachable ⇒ same language. Decidable — unlike for programs in general.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Derivatives</h3>
+          <ul>
+            <li>∂<sub>c</sub>r = what must follow c. w matches r ⇔ the derivative by all of w is nullable.</li>
+            <li>∂(rs) = ∂r·s | (ν(r) ? ∂s), ∂(r*) = ∂r·r*, ∂(r|s) = ∂r|∂s.</li>
+            <li>With simplification, finitely many derivatives ⇒ a DFA with no NFA in between.</li>
+          </ul>
+        </div>
+      </div>
+    </section>

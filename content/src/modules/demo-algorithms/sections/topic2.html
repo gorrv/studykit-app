@@ -1,0 +1,149 @@
+    <section id="topic2" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Topic 02</div>
+        <h1>How Fast Is Fast?</h1>
+        <div class="topic-subtitle">big-O as a picture, and the one question it actually answers</div>
+      </div>
+
+      <h2 id="t2-why">Counting steps, not seconds</h2>
+      <p>Timing a program tells you about one machine, one compiler and one input. To compare
+      <em>algorithms</em> we count the basic operations they perform as a function of the input size n, and
+      then ask a deliberately coarse question: <strong>how does that count grow as n gets large?</strong></p>
+      <p>The coarseness is the point. Whether a step costs 3 ns or 7 ns changes the running time by a constant
+      factor; whether an algorithm makes n² or n log n steps changes it by a factor that itself grows without
+      bound. For large enough inputs, growth rate beats every constant.</p>
+
+      <h2 id="t2-bigo">O, Ω and Θ</h2>
+      <table>
+        <tr><th>Notation</th><th>Says</th><th>Formally</th></tr>
+        <tr><td><strong>f = O(g)</strong></td><td>f grows <em>no faster</em> than g</td><td>there are c &gt; 0 and n₀ with f(n) ≤ c·g(n) for all n ≥ n₀</td></tr>
+        <tr><td><strong>f = Ω(g)</strong></td><td>f grows <em>at least as fast</em> as g</td><td>there are c &gt; 0 and n₀ with f(n) ≥ c·g(n) for all n ≥ n₀</td></tr>
+        <tr><td><strong>f = Θ(g)</strong></td><td>same growth rate</td><td>both of the above</td></tr>
+      </table>
+      <p>Two consequences do most of the everyday work. <strong>Constant factors vanish</strong>: 1000n is
+      Θ(n). <strong>Lower-order terms vanish</strong>: 3n² + 50n + 7 is Θ(n²), because for n ≥ 51 the whole thing
+      is at most 4n². And since log<sub>a</sub> n = log<sub>b</sub> n / log<sub>b</sub> a, logarithms in different
+      bases differ only by a constant — the base never matters inside O.</p>
+
+      <div class="callout">
+        <div class="callout-label">The ladder worth knowing by heart</div>
+        1 ≺ log n ≺ √n ≺ n ≺ n log n ≺ n² ≺ n³ ≺ 2ⁿ ≺ n! — where f ≺ g means f/g → 0. Every polynomial
+        beats every power of a logarithm, and every exponential beats every polynomial.
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-label">Two common misreadings</div>
+        <strong>O is an upper bound, not a description.</strong> Merge sort is O(n²) — true, and useless.
+        Say Θ when you mean "exactly this rate".<br><br>
+        <strong>"Worst case" and "big-O" are different axes.</strong> Quicksort's worst case is Θ(n²) and its
+        average case is Θ(n log n). Each is an exact statement about a different function.
+      </div>
+
+      <h3 id="t2-plot">🛠️ Interactive: growth curves</h3>
+      <p>Tick the functions you want and drag n. The table shows the one experiment that makes growth rates
+      concrete: what happens to each function when you <strong>double</strong> the input. Linear doubles,
+      quadratic quadruples, n log n a bit more than doubles — and 2ⁿ squares itself.</p>
+
+      <div class="tool" data-run="growthPlot">
+        <div class="tool-header">
+          <span class="tool-badge">Plot</span>
+          <h3>The usual suspects, side by side</h3>
+        </div>
+        <div class="tool-desc">Try the log scale with everything ticked, then without it.</div>
+        <div class="tool-controls">
+          <div class="vz-range-field">
+            <label for="gp-max">n up to <span class="vz-val" id="gp-max-v">30</span></label>
+            <input type="range" id="gp-max" min="4" max="200" value="30" oninput="kitRange(this)">
+          </div>
+          <div class="vz-checks">
+            <label class="ix-tog"><input type="checkbox" id="gp-c1"> 1</label>
+            <label class="ix-tog"><input type="checkbox" id="gp-logn" checked> log n</label>
+            <label class="ix-tog"><input type="checkbox" id="gp-sqrtn"> √n</label>
+            <label class="ix-tog"><input type="checkbox" id="gp-n" checked> n</label>
+            <label class="ix-tog"><input type="checkbox" id="gp-nlogn" checked> n log n</label>
+            <label class="ix-tog"><input type="checkbox" id="gp-n2" checked> n²</label>
+            <label class="ix-tog"><input type="checkbox" id="gp-n3"> n³</label>
+            <label class="ix-tog"><input type="checkbox" id="gp-exp2" checked> 2ⁿ</label>
+            <label class="ix-tog"><input type="checkbox" id="gp-fact"> n!</label>
+            <label class="ix-tog"><input type="checkbox" id="gp-log"> <strong>log scale</strong></label>
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="gp-output" class="tool-output"></div>
+      </div>
+
+      <h3 id="t2-cross">🛠️ Interactive: constants versus growth</h3>
+      <p>Big-O throws constants away, which can feel like cheating: surely an algorithm with cost 50·n log n
+      is worse than one with cost n² for realistic n? Sometimes it is. This tool finds the <strong>crossover
+      n₀</strong> — the input size from which the slower-growing algorithm is never more expensive again. Make
+      the constant on B huge and watch n₀ move right; it moves, but it never disappears.</p>
+
+      <div class="tool" data-run="crossTool">
+        <div class="tool-header">
+          <span class="tool-badge">Plot</span>
+          <h3>Where does the better algorithm start winning?</h3>
+        </div>
+        <div class="tool-desc">A costs c<sub>A</sub>·f(n), B costs c<sub>B</sub>·g(n).</div>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="cx-fa">A grows like</label>
+            <select id="cx-fa">
+              <option value="n">n</option><option value="nlogn">n log n</option>
+              <option value="n2" selected>n²</option><option value="n3">n³</option><option value="exp2">2ⁿ</option>
+            </select>
+          </div>
+          <div class="vz-range-field">
+            <label for="cx-ca">c<sub>A</sub> = <span class="vz-val" id="cx-ca-v">1</span></label>
+            <input type="range" id="cx-ca" min="1" max="100" value="1" oninput="kitRange(this)">
+          </div>
+          <div class="tool-field">
+            <label for="cx-fb">B grows like</label>
+            <select id="cx-fb">
+              <option value="logn">log n</option><option value="n">n</option>
+              <option value="nlogn" selected>n log n</option><option value="n2">n²</option>
+            </select>
+          </div>
+          <div class="vz-range-field">
+            <label for="cx-cb">c<sub>B</sub> = <span class="vz-val" id="cx-cb-v">20</span></label>
+            <input type="range" id="cx-cb" min="1" max="100" value="20" oninput="kitRange(this)">
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="cx-output" class="tool-output"></div>
+      </div>
+
+      <h2 id="t2-bsearch">Logarithms in the wild: binary search</h2>
+      <p>A logarithm appears whenever an algorithm repeatedly <strong>halves</strong> its problem. The cleanest
+      example is binary search in a sorted array: look at the middle item; if it is too small, the target can
+      only be in the right half, so discard the left; if too big, discard the right. Each probe throws away at
+      least half of what is left, so after k probes at most n/2<sup>k</sup> candidates remain. The search ends
+      within ⌊log₂ n⌋ + 1 probes — 20 for a million items, 30 for a billion.</p>
+
+      <div class="callout warn">
+        <div class="callout-label">The famous bug</div>
+        Computing the middle as <code>(lo + hi) / 2</code> overflows when lo + hi exceeds the largest integer —
+        a bug that sat in widely used library code for years. <code>lo + (hi − lo) / 2</code> cannot overflow.
+        (In JavaScript numbers are doubles, so the tool below is safe either way.)
+      </div>
+
+      <h3 id="t2-bstool">🛠️ Interactive: binary search</h3>
+      <div class="tool" data-run="bsearchTool">
+        <div class="tool-header">
+          <span class="tool-badge">Visualiser</span>
+          <h3>Halving, probe by probe</h3>
+        </div>
+        <div class="tool-desc">The array holds 2, 5, 8, 11, … (every third number). Search for something in it, or for something that is not.</div>
+        <div class="tool-controls">
+          <div class="vz-range-field">
+            <label for="bs-n">array length <span class="vz-val" id="bs-n-v">24</span></label>
+            <input type="range" id="bs-n" min="1" max="48" value="24" oninput="kitRange(this)">
+          </div>
+          <div class="tool-field">
+            <label for="bs-x">target</label>
+            <input type="number" id="bs-x" value="47" style="width:110px;">
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="bs-output" class="tool-output"></div>
+      </div>
+    </section>

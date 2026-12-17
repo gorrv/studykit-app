@@ -1,0 +1,92 @@
+    <section id="topic3" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Topic 03</div>
+        <h1>The Smallest Machine</h1>
+        <div class="topic-subtitle">every regular language has one minimal DFA, and we can compute it</div>
+      </div>
+
+      <h2 id="t3-equiv">Indistinguishable states</h2>
+      <p>The subset construction often produces redundant states. Two states p and q are
+      <strong>indistinguishable</strong> if, for every word w, starting from p and reading w accepts exactly when
+      starting from q and reading w does. No experiment on the input can tell them apart, so they can be merged
+      without changing the language.</p>
+      <p>Merge every indistinguishable group and the result is the <strong>minimal DFA</strong>. A remarkable
+      theorem (Myhill–Nerode) says it is unique up to renaming states: however you arrived at a DFA for a
+      language, minimising it gives the same machine. That makes the minimal DFA a canonical form — a fingerprint
+      of the language itself.</p>
+
+      <h2 id="t3-moore">Partition refinement</h2>
+      <p>Finding the groups directly would mean testing infinitely many words. Instead, work from coarse to fine:</p>
+      <ol>
+        <li>Start with two blocks: accepting states and rejecting states. (The empty word already tells these apart.)</li>
+        <li>Split a block whenever two of its states send some symbol into <em>different</em> blocks — a
+        distinguishing word for the targets, with that symbol in front, distinguishes the sources.</li>
+        <li>Repeat until a round splits nothing. The blocks that remain are exactly the indistinguishable groups.</li>
+      </ol>
+      <p>This is Moore's algorithm; it needs at most n rounds for n states. Hopcroft's refinement of the same idea
+      runs in O(n log n) and is what serious implementations use.</p>
+
+      <h3 id="t3-tool">🛠️ Interactive: minimise and run</h3>
+      <p>The expression goes through the full pipeline — Thompson, subset construction, minimisation — and the
+      resulting machine reads your word one symbol at a time. Grey states are dead: no accepting state is
+      reachable from them. Untick <em>minimise</em> to compare with the unminimised DFA from topic 2.</p>
+
+      <div class="tool" data-run="dfaRunTool">
+        <div class="tool-header">
+          <span class="tool-badge">Machine</span>
+          <h3>Minimal DFA, running</h3>
+        </div>
+        <div class="tool-desc">Symbols in the word that the expression does not use are added to the alphabet, and lead straight to a dead state.</div>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="dr-preset">examples</label>
+            <select id="dr-preset" onchange="auPreset(this, 'dr-re')">
+              <option value="">— choose —</option>
+              <option value="(a|b)*abb§aabb">ends in abb</option>
+              <option value="b*(ab*ab*)*§abab">even number of a's</option>
+              <option value="(a|b)*aa(a|b)*§babaab">contains aa</option>
+              <option value="(0|1)*1(0|1)(0|1)§0100">third-to-last is 1</option>
+            </select>
+          </div>
+          <div class="tool-field" style="flex:1; min-width:180px;">
+            <label for="dr-re">expression</label>
+            <input type="text" id="dr-re" value="(a|b)*abb" style="width:100%;">
+          </div>
+          <div class="tool-field">
+            <label for="dr-word">word</label>
+            <input type="text" id="dr-word" data-word value="aabb" style="width:130px;">
+          </div>
+          <label class="ix-tog"><input type="checkbox" id="dr-min" checked> minimise</label>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="dr-output" class="tool-output"></div>
+      </div>
+
+      <h2 id="t3-same">Deciding equivalence</h2>
+      <p>Because minimal DFAs are canonical, "do these two expressions mean the same thing?" is a question a
+      program can answer — something that is impossible for programs in general. The direct way is to run both
+      DFAs in lock-step on every word at once: explore pairs of states (p, q) breadth-first from the two starts.
+      If some reachable pair has one accepting and the other not, the path to it is a word they disagree on —
+      and breadth-first search finds a <em>shortest</em> one. If no such pair exists, they are equivalent.</p>
+
+      <h3 id="t3-eqtool">🛠️ Interactive: equivalence checker</h3>
+      <div class="tool" data-run="equivTool">
+        <div class="tool-header">
+          <span class="tool-badge">Decision procedure</span>
+          <h3>Do these two expressions mean the same?</h3>
+        </div>
+        <div class="tool-desc">Try the defaults, then break one of them. A few pairs worth testing: <code>(a*b*)*</code> and <code>(a|b)*</code>; <code>a(ba)*</code> and <code>(ab)*a</code>; <code>(a|b)*</code> and <code>a*|b*</code>.</div>
+        <div class="tool-controls">
+          <div class="tool-field" style="flex:1; min-width:160px;">
+            <label for="eq-a">first expression</label>
+            <input type="text" id="eq-a" value="(a*b*)*" style="width:100%;">
+          </div>
+          <div class="tool-field" style="flex:1; min-width:160px;">
+            <label for="eq-b">second expression</label>
+            <input type="text" id="eq-b" value="(a|b)*" style="width:100%;">
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="eq-output" class="tool-output"></div>
+      </div>
+    </section>

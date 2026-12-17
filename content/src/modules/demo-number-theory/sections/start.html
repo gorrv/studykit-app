@@ -1,0 +1,45 @@
+    <section id="start" class="topic-section active">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Demo module</div>
+        <h1>Numbers With Secrets</h1>
+        <div class="topic-subtitle">the handful of number theory that public-key cryptography stands on</div>
+      </div>
+
+      <p>RSA — the scheme that secured the web for decades — needs surprisingly little mathematics: a 2,300-year-old
+      algorithm for common divisors, arithmetic on a clock face, and a fast way to raise numbers to huge powers. This
+      demo module builds those three pieces one topic at a time, then assembles them into a working (if tiny) RSA
+      key pair that you can generate, break and repair yourself.</p>
+
+      <div class="sk-hero">
+        <div class="concept-card">
+          <h3>Euclid, drawn</h3>
+          <p>The gcd as a rectangle cut into squares, and the extended algorithm's table that quietly computes
+          modular inverses.</p>
+          <a class="try-link" href="#" onclick="showSection('topic1'); return false;">Open topic 1 →</a>
+        </div>
+        <div class="concept-card">
+          <h3>Arithmetic on a clock</h3>
+          <p>Drag a modulus and a multiplier and watch which numbers can be "divided by" — and which cannot.</p>
+          <a class="try-link" href="#" onclick="showSection('topic2'); return false;">Open topic 2 →</a>
+        </div>
+        <div class="concept-card">
+          <h3>RSA from scratch</h3>
+          <p>Square-and-multiply, then a full key pair with every check spelled out. Pick bad primes on
+          purpose and read why they fail.</p>
+          <a class="try-link" href="#" onclick="showSection('topic4'); return false;">Open topic 4 →</a>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-label">A good way in</div>
+        In topic 1, run the ladder on 240 and 46 and read off the last row. In topic 2, set the clock to 12 and try
+        multipliers 5 and 6 — one scrambles the hours perfectly, the other collapses them. Then in topic 4, enter the
+        same p and q twice and see exactly which check stops you.
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-label">Toy sizes only</div>
+        Every key here is small enough to factor instantly — that is the point, because it lets you see every
+        number. Never use textbook RSA like this for anything real; topic 4 ends with what real implementations add.
+      </div>
+    </section>

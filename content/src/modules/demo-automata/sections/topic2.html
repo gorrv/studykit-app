@@ -1,0 +1,71 @@
+    <section id="topic2" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Topic 02</div>
+        <h1>Removing the Guesswork</h1>
+        <div class="topic-subtitle">the subset construction, one table row at a time</div>
+      </div>
+
+      <h2 id="t2-dfa">Deterministic automata</h2>
+      <p>A <strong>deterministic finite automaton</strong> (DFA) has no ε-arrows and exactly one arrow per symbol
+      out of every state. Running it is as cheap as computing gets: one table lookup per input symbol, constant
+      memory, no backtracking. That is why lexers and fast regex engines want a DFA in the end.</p>
+      <p>NFAs are easy to build; DFAs are easy to run. The surprising fact is that they recognise exactly the same
+      languages — and the proof is a construction you can carry out by hand.</p>
+
+      <h2 id="t2-subset">The subset construction</h2>
+      <p>The NFA simulation in topic 1 kept a <em>set</em> of active states, and that set is determined entirely by
+      the input read so far. So make each such set a single state of a new machine:</p>
+      <ol>
+        <li>The start state D0 is the ε-closure of the NFA's start.</li>
+        <li>For each DFA state D (a set of NFA states) and each symbol c: collect every state the NFA can reach from D
+        on c — the <strong>move</strong> — then take its ε-closure. That set is the target of D's c-arrow. If it has not
+        been seen before, it becomes a new DFA state, to be processed in turn.</li>
+        <li>A DFA state is accepting if its set contains an accepting NFA state.</li>
+      </ol>
+      <p>Only sets that are actually reachable get created, so the construction usually produces far fewer states
+      than the theoretical maximum. The empty set may appear: it is a <strong>dead state</strong> that loops to
+      itself on every symbol and never accepts.</p>
+
+      <h3 id="t2-tool">🛠️ Interactive: subset construction, step by step</h3>
+      <p>Each step handles one (state, symbol) pair from the worklist. The diagram grows as states are
+      discovered, and the table records the move and the closure that justify each arrow.</p>
+
+      <div class="tool" data-run="subsetTool">
+        <div class="tool-header">
+          <span class="tool-badge">Construction</span>
+          <h3>NFA → DFA</h3>
+        </div>
+        <div class="tool-desc">The NFA is the Thompson NFA of your expression, numbered as in topic 1.</div>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="ss-preset">examples</label>
+            <select id="ss-preset" onchange="auPreset(this, 'ss-re')">
+              <option value="">— choose —</option>
+              <option value="(a|b)*abb">ends in abb</option>
+              <option value="a(b|c)*">a then b's and c's</option>
+              <option value="(ab|ba)*">pairs ab and ba</option>
+              <option value="(0|1)*1(0|1)">second-to-last is 1</option>
+            </select>
+          </div>
+          <div class="tool-field" style="flex:1; min-width:200px;">
+            <label for="ss-re">expression</label>
+            <input type="text" id="ss-re" value="(a|b)*abb" style="width:100%;">
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="ss-output" class="tool-output"></div>
+      </div>
+
+      <h2 id="t2-blowup">How big can it get?</h2>
+      <p>An NFA with n states has 2ⁿ subsets, so the DFA could in principle have 2ⁿ states — and for some languages
+      it really must. The classic family is "the k-th symbol from the end is a 1": an NFA needs about k + 1
+      states (guess where the end is), but a DFA must remember the last k symbols, all 2<sup>k</sup> combinations
+      of them, because any of them might turn out to matter.</p>
+      <div class="callout exam">
+        <div class="callout-label">Try it</div>
+        Load <em>second-to-last is 1</em> above, then change it to <code>(0|1)*1(0|1)(0|1)</code> and
+        <code>(0|1)*1(0|1)(0|1)(0|1)</code>. Check the minimal DFA sizes in topic 3: they double each time.
+        In practice, though, the blow-up is rare — most expressions people write produce small DFAs, and lazy
+        engines build only the states an input actually visits.
+      </div>
+    </section>

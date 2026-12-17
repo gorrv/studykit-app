@@ -1,0 +1,403 @@
+  /* ==========================================================================
+     SHARED CHROME
+     The furniture every module has: sidebar, search box, theme toggle,
+     callouts, tables, the tool shell and the transport bar. Rules live here
+     when they are byte-identical across modules; anything a module wants
+     differently it overrides in its own stylesheet, which loads after this.
+     ========================================================================== */
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; font-family: 'IBM Plex Sans', sans-serif; background: var(--paper);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(var(--accent-rgb), 0.04) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(var(--accent2-rgb), 0.03) 0%, transparent 40%);
+    color: var(--ink); line-height: 1.65; font-size: 16px; min-height: 100vh;
+  }
+  /* Theme toggle */
+  .theme-toggle {
+    display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 24px 0;
+    padding: 7px 11px; border: 1px solid var(--rule); border-radius: 999px;
+    background: var(--surface); color: var(--ink-soft); cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.14em; transition: border-color 0.15s, color 0.15s;
+  }
+  .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .theme-toggle .tt-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
+    border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+  .theme-toggle .tt-label { flex: 1; text-align: left; }
+  /* Layout */
+  .layout { display: grid; grid-template-columns: 280px 1fr; max-width: 1400px; margin: 0 auto; min-height: 100vh; }
+  aside { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 32px 24px;
+    border-right: 1px solid var(--rule); background: var(--paper-2); }
+  .brand { font-family: 'Fraunces', serif; font-weight: 900; font-size: 22px; line-height: 1.1;
+    letter-spacing: -0.02em; margin-bottom: 4px; color: var(--ink); }
+  .brand .accent { color: var(--accent-2); font-style: italic; }
+  nav ul { list-style: none; padding: 0; margin: 0; }
+  nav li.topic { margin-bottom: 18px; }
+  nav .topic-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.16em; color: var(--ink-muted); margin-bottom: 6px; padding-left: 4px; }
+  nav .topic-title { font-family: 'Fraunces', serif; font-weight: 500; font-size: 15px; color: var(--ink);
+    text-decoration: none; display: block; padding: 4px 8px; border-radius: 4px; margin-bottom: 6px; transition: all 0.15s; }
+  nav .topic-title:hover { background: rgba(var(--accent-rgb), 0.08); color: var(--accent); }
+  nav .subsection { list-style: none; padding-left: 12px; margin: 4px 0 0 0; border-left: 1px solid var(--rule); }
+  nav .subsection a { font-size: 13px; color: var(--ink-soft); text-decoration: none; display: block;
+    padding: 3px 10px; border-left: 2px solid transparent; margin-left: -1px; transition: all 0.15s; }
+  nav .subsection a:hover { color: var(--accent); border-left-color: var(--accent); }
+  .placeholder { font-style: italic; color: var(--ink-muted); font-size: 13px; padding: 4px 8px; }
+  /* Main */
+  main { padding: 56px 64px 120px 64px; max-width: 920px; }
+  .topic-header { margin-bottom: 48px; padding-bottom: 24px; border-bottom: 2px solid var(--ink); }
+  .topic-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.2em; color: var(--accent-2); margin-bottom: 12px; }
+  h1 { font-family: 'Fraunces', serif; font-weight: 900; font-size: 52px; line-height: 1;
+    letter-spacing: -0.025em; margin: 0 0 12px 0; color: var(--ink); }
+  .topic-subtitle { font-family: 'Fraunces', serif; font-style: italic; font-size: 20px; color: var(--ink-soft); font-weight: 400; }
+  h2 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 30px; line-height: 1.2;
+    letter-spacing: -0.015em; margin: 56px 0 16px 0; color: var(--ink); scroll-margin-top: 24px; }
+  h2::before { content: "§"; color: var(--accent-2); margin-right: 12px; font-weight: 400; font-style: italic; }
+  h3 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; margin: 32px 0 10px 0; color: var(--ink); scroll-margin-top: 24px; }
+  h4 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 18px; margin: 24px 0 8px 0; }
+  p { margin: 0 0 14px 0; }
+  strong { color: var(--ink); font-weight: 600; }
+  a { color: var(--accent); }
+  code { font-family: 'IBM Plex Mono', monospace; font-size: 0.88em; background: rgba(var(--accent-rgb), 0.08);
+    padding: 1px 6px; border-radius: 3px; color: var(--accent); }
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: rgba(var(--accent-rgb), 0.04);
+    padding: 16px 20px;
+    margin: 20px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .callout-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.18em; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+  .callout.warn { border-left-color: var(--accent-2); background: rgba(var(--accent2-rgb), 0.05); }
+  .callout.warn .callout-label { color: var(--accent-2); }
+  .callout.tip { border-left-color: var(--accent-3); background: rgba(var(--accent3-rgb), 0.06); }
+  .callout.tip .callout-label { color: var(--accent-3); }
+  .callout.exam { border-left-color: var(--highlight); background: rgba(var(--highlight-rgb), 0.18);
+    border: 1px solid rgba(var(--highlight-rgb), 0.5); border-left: 4px solid var(--warn-border); }
+  .callout.exam .callout-label { color: var(--warn-text); }
+  .callout ul, .callout ol { margin: 8px 0 0 0; padding-left: 20px; }
+  .callout li { margin-bottom: 5px; }
+  .diagram .caption { font-family: 'Fraunces', serif; font-style: italic; font-size: 14px; color: var(--ink-muted);
+    margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--rule); text-align: center; }
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; background: var(--surface);
+    border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); }
+  th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--rule); font-size: 14px; vertical-align: top; }
+  th { background: var(--chip-bg); color: var(--chip-fg); font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 500; }
+  tr:last-child td { border-bottom: none; }
+  .scorecard td.good { background: var(--tint-c2); color: var(--accent-3); font-weight: 600; }
+  .scorecard td.bad { background: var(--tint-bad); color: var(--accent-2); font-weight: 600; }
+  .scorecard td.mid { background: var(--tint-warn); color: var(--warn-text); font-weight: 600; }
+  .mode-box { padding: 20px; border-radius: 8px; border: 2px solid; }
+  .mode-box h4 { margin: 0 0 12px 0; font-family: 'Fraunces', serif; font-size: 18px; font-weight: 700; }
+  .mode-box ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .mode-box li { margin-bottom: 6px; }
+  .compare-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  .compare-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+  .concept-card { background: var(--surface); border: 1px solid var(--rule); padding: 20px 24px;
+    border-radius: 8px; box-shadow: var(--shadow); position: relative; padding-left: 64px; }
+  .concept-card::before { content: attr(data-num); position: absolute; left: 18px; top: 18px; width: 32px; height: 32px;
+    background: var(--chip-bg); color: var(--chip-fg); border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-family: 'Fraunces', serif; font-weight: 700; font-size: 15px; }
+  .concept-card h3 { margin: 0 0 8px 0; font-size: 19px; }
+  .concept-card p { margin: 0; font-size: 14px; }
+  .proof .pf-lbl { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.14em; color: var(--accent-4); font-weight: 600; margin-bottom: 8px; }
+  .proof .pf-step { font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 3px 0 3px 22px; }
+  .proof .pf-just { color: var(--ink-muted); font-style: italic; font-size: 11.5px; font-family: 'IBM Plex Sans', sans-serif; }
+  .inf-prem { display: flex; align-items: flex-end; justify-content: center; gap: 16px; }
+  .inf-rule { display: flex; align-items: center; gap: 7px; margin: 3px 0; }
+  .inf-line { flex: 1; height: 1px; background: var(--ink); min-width: 40px; }
+  .inf-name { font-size: 9.5px; color: var(--accent-4); font-style: italic; white-space: nowrap; }
+  .inf-side { font-size: 9.5px; color: var(--ink-muted); font-style: italic; white-space: nowrap; }
+  .inf-concl { white-space: nowrap; padding: 1px 5px; }
+  .inf.hl > .inf-rule > .inf-line { background: var(--accent-2); height: 2px; }
+  .inf.hl > .inf-concl { background: var(--tint-hl); border-radius: 3px; }
+  .deriv-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 18px 14px;
+    margin: 14px 0; box-shadow: var(--shadow); overflow-x: auto; text-align: center; }
+  .deriv-box .db-title { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--ink-muted); margin-bottom: 10px; text-align: left; }
+  .sos-row { display: flex; flex-wrap: wrap; gap: 22px; justify-content: center; align-items: flex-end; margin-bottom: 16px; }
+  .sos-row:last-child { margin-bottom: 0; }
+  .trace-table th { background: var(--chip-bg); color: var(--chip-fg); padding: 7px; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.08em; }
+  .trace-table td { border: 1px solid var(--rule); padding: 6px 9px; text-align: center; background: var(--surface-2); }
+  .examinable { display: inline-block; background: var(--highlight); color: var(--badge-text); font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace; padding: 2px 8px; border-radius: 10px; margin-left: 8px;
+    vertical-align: middle; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--warn-border); }
+  .context-badge { display: inline-block; background: var(--tint-n); color: var(--ink-muted); font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace; padding: 2px 8px; border-radius: 10px; margin-left: 8px;
+    vertical-align: middle; text-transform: uppercase; letter-spacing: 0.08em; }
+  .verdict { padding: 12px 16px; border-radius: 6px; margin-top: 12px; font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; line-height: 1.6; }
+  .verdict.safe { background: var(--tint-c); border: 1px solid var(--accent-3); color: var(--accent-3); }
+  .verdict.warn { background: var(--tint-warn); border: 1px solid var(--warn-border); color: var(--warn-text); }
+  .verdict.bad { background: var(--tint-b2); border: 1px solid var(--accent-2); color: var(--accent-2); }
+  .stat-pill { display: inline-block; padding: 6px 14px; border-radius: 6px; font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; margin: 0 10px 6px 0; }
+  .stat-pill.a { background: var(--tint-a); color: var(--accent); }
+  .stat-pill.b { background: var(--tint-c); color: var(--accent-3); }
+  .stat-pill.c { background: var(--tint-b2); color: var(--accent-2); }
+  .stat-pill.dark { background: var(--chip-bg); color: var(--chip-fg); }
+  .tool-header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .tool-badge { font-family: 'IBM Plex Mono', monospace; font-size: 9px; text-transform: uppercase;
+    letter-spacing: 0.15em; background: var(--accent-2); color: var(--surface-2); padding: 3px 8px; border-radius: 10px; }
+  .tool h3 { margin: 0; font-size: 20px; }
+  .tool-desc { font-size: 13px; color: var(--ink-muted); margin: 4px 0 18px 0; }
+  .tool-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 18px; }
+  .tool-field { display: flex; flex-direction: column; gap: 4px; }
+  .tool-field label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--ink-soft); }
+  .tool input[type="text"], .tool input[type="number"], .tool select, .tool textarea {
+    font-family: 'IBM Plex Mono', monospace; font-size: 14px; padding: 8px 10px; border: 1px solid var(--rule);
+    border-radius: 6px; background: var(--surface-2); color: var(--ink); }
+  .tool textarea { line-height: 1.5; resize: vertical; }
+  .tool input:focus, .tool select:focus, .tool textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .tool-btn { font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.08em; padding: 9px 16px; border: none; border-radius: 6px; background: var(--accent);
+    color: var(--surface-2); cursor: pointer; transition: all 0.15s; }
+  .tool-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .tool-btn.secondary { background: var(--ink-muted); }
+  .tool-btn.danger { background: var(--accent-2); }
+  .tool-btn.green { background: var(--accent-3); }
+  .tool-btn.ghost { background: transparent; color: var(--ink-muted); border: 1px dashed var(--rule); padding: 6px 12px; }
+  .tool-btn.ghost:hover { background: rgba(var(--accent2-rgb), 0.07); color: var(--accent-2);
+    border-color: var(--accent-2); transform: none; }
+  .tool-output { margin-top: 8px; border-radius: 6px; }
+  /* A tool that recomputes the same answer replaces its output with identical
+     HTML, so without this the button looks dead. Brief, and skipped entirely
+     for readers who have asked for less motion. */
+  .tool-output.just-ran { animation: toolRan 0.6s ease-out; }
+  @keyframes toolRan {
+    0%   { background: rgba(var(--accent-rgb), 0.14); box-shadow: 0 0 0 6px rgba(var(--accent-rgb), 0.14); }
+    100% { background: transparent; box-shadow: 0 0 0 6px rgba(var(--accent-rgb), 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tool-output.just-ran { animation: none; }
+  }
+  /* The sidebar subtitle.
+
+     Was copy-pasted into three module stylesheets and missing from the
+     fourth, so Foundations of Computing rendered its subtitle as ordinary
+     body text with no spacing beneath it. Shared chrome belongs here. */
+  .brand-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.17em;
+    color: var(--ink-muted);
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  /* A numbered walkthrough: one bordered step per line, each with a
+     circled number, and an optional .miss variant that recolours the
+     step to mark the branch that failed.
+
+     Named xl-* because it began life in the address-translation tool,
+     but Foundations of Computing uses it for the non-regularity
+     walkthrough — and, since the rules lived in the Operating Systems
+     stylesheet, was drawing that walkthrough with no borders, no
+     numbers and no spacing at all. */
+  .xl-walk { margin: 14px 0; display: flex; flex-direction: column; gap: 8px; }
+  .xl-step {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    background: var(--surface-3);
+    font-size: 13px;
+  }
+  .xl-step.miss { border-left-color: var(--accent-2); }
+  .xl-step-n {
+    flex: 0 0 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent); color: var(--surface-2);
+    font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .xl-step.miss .xl-step-n { background: var(--accent-2); }
+  .xl-step-body { flex: 1; font-family: 'IBM Plex Mono', monospace; }
+  .xl-step-body .tool-note { margin: 2px 0 0; font-family: 'IBM Plex Sans', sans-serif; }
+  .xl-result {
+    margin: 12px 0 0; padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--tint-c); color: var(--ink);
+    font-family: 'IBM Plex Mono', monospace; font-size: 13.5px;
+  }
+  .xl-result.miss { background: var(--tint-bad); }
+
+  /* Result tables inside tools.
+
+     This lived in the Operating Systems stylesheet, but Foundations of
+     Computing uses .results-table too — so its tables were rendering
+     without the spacing and without the highlighted row, in a module
+     whose stylesheet had never heard of the class. Same failure as the
+     missing .callout base rule: a shared class defined in one module
+     only. Shared classes belong here. */
+  .results-table { margin-top: 16px; }
+  .results-table .awt-row td { background: var(--ink); color: var(--paper); font-weight: 700; }
+
+  .tool-error { color: var(--accent-2); font-size: 13px; font-family: 'IBM Plex Mono', monospace; margin-top: 8px; }
+  .tool-live { font-size: 11.5px; color: var(--ink-soft); margin: -2px 0 8px 2px;
+    font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.04em; }
+  .tool-reset { display: flex; justify-content: flex-end; margin: 4px 0 10px 0; }
+  .qcard .q-n { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.14em; color: var(--accent); font-weight: 600; }
+  .qcard h4 { margin: 4px 0 10px 0; font-size: 18px; }
+  .qcard .q-part { font-weight: 600; color: var(--ink); margin-top: 12px; }
+  details.reveal { margin: 12px 0 0 0; border: 1px dashed var(--rule); border-radius: 8px;
+    background: rgba(var(--accent3-rgb), 0.05); }
+  details.reveal > summary { cursor: pointer; padding: 9px 14px; font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-3);
+    font-weight: 600; list-style: none; user-select: none; }
+  details.reveal > summary::-webkit-details-marker { display: none; }
+  details.reveal > summary::before { content: "▸ "; }
+  details.reveal[open] > summary::before { content: "▾ "; }
+  details.reveal[open] > summary { border-bottom: 1px dashed var(--rule); }
+  details.reveal > summary:hover { background: rgba(var(--accent3-rgb), 0.1); }
+  details.reveal .rev-body { padding: 12px 18px 16px 18px; }
+  details.reveal .rev-body > *:first-child { margin-top: 0; }
+  .attempt-note { font-size: 12.5px; color: var(--ink-muted); font-style: italic; margin: 6px 0 0 0; }
+  .try-link { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    background: rgba(var(--accent-rgb), 0.09); color: var(--accent); padding: 4px 10px; border-radius: 12px;
+    text-decoration: none; margin-top: 8px; border: 1px solid rgba(var(--accent-rgb), 0.2); }
+  .try-link:hover { background: rgba(var(--accent-rgb), 0.16); }
+  .exc .exc-n { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.14em; color: var(--accent); font-weight: 600; }
+  .exc h4 { margin: 4px 0 8px 0; font-size: 17px; }
+  /* Quiz */
+  .quiz-prompt { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 8px;
+    padding: 14px 18px; margin: 10px 0; font-size: 14.5px; }
+  .quiz-prompt .qp-topic { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; text-transform: uppercase;
+    letter-spacing: 0.14em; color: var(--accent-4); margin-bottom: 6px; }
+  .quiz-prompt pre { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; background: var(--code-bg);
+    color: var(--code-fg); padding: 10px 14px; border-radius: 6px; margin: 8px 0; overflow-x: auto; white-space: pre; }
+  .quiz-choices { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+  .quiz-choice:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.05); }
+  .quiz-choice.right { border-color: var(--accent-3); background: rgba(var(--accent3-rgb), 0.14); font-weight: 600; }
+  .quiz-choice.wrong { border-color: var(--accent-2); background: rgba(var(--accent2-rgb), 0.1); }
+  .quiz-score { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .quiz-fb { margin-top: 10px; }
+  /* ---- Interactive tool chrome ---- */
+  .ix-canvas { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+               padding: 10px; margin: 14px 0; box-shadow: var(--shadow); position: relative; }
+  .ix-canvas svg { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .ix-canvas .grab { cursor: grab; }
+  .ix-canvas .grab:active { cursor: grabbing; }
+  .ix-canvas .hit { cursor: crosshair; }
+  /* one calm control strip: consecutive bars merge into a single panel */
+  .ix-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 0;
+            padding: 9px 12px; background: var(--surface-2); border: 1px solid var(--rule); }
+  .ix-bar:first-of-type { border-radius: 10px 10px 0 0; margin-top: 14px; }
+  .ix-bar:last-of-type { border-radius: 0 0 10px 10px; margin-bottom: 14px; }
+  .ix-bar + .ix-bar { border-top: none; }
+  .ix-bar:only-of-type { border-radius: 10px; }
+  .ix-bar.transport { background: var(--surface-3); box-shadow: inset 3px 0 0 var(--accent); }
+  .ix-btn { font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 5px 10px; border-radius: 6px;
+            border: 1px solid var(--rule); background: var(--surface); color: var(--ink-soft); cursor: pointer;
+            line-height: 1.2; transition: all 0.12s; }
+  .ix-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--surface-2); }
+  .ix-btn:disabled { opacity: 0.3; cursor: default; }
+  .ix-btn.on { background: var(--accent); color: var(--paper); border-color: var(--accent); font-weight: 600; }
+  .ix-btn.play { background: var(--accent-3); color: var(--paper); border-color: var(--accent-3);
+                 min-width: 78px; font-weight: 600; }
+  .ix-btn.play:hover { opacity: 0.88; color: var(--paper); border-color: var(--accent-3); }
+  .ix-btn.nav { min-width: 32px; text-align: center; }
+  .ix-seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .ix-seg button { font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 4px 9px; border: none;
+                   background: var(--surface); color: var(--ink-muted); cursor: pointer; }
+  .ix-seg button + button { border-left: 1px solid var(--rule); }
+  .ix-seg button.on { background: var(--accent); color: var(--paper); font-weight: 600; }
+  .ix-lab { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--ink-muted);
+            padding: 0 4px; white-space: nowrap; }
+  .ix-lab strong { color: var(--ink); font-weight: 600; }
+  .ix-bar input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+  .ix-tog { display: inline-flex; align-items: center; gap: 5px; font-family: 'IBM Plex Mono', monospace;
+            font-size: 11px; color: var(--ink-muted); cursor: pointer; padding: 0 4px; }
+  .ix-tog input { accent-color: var(--accent); cursor: pointer; }
+  .ix-hint { font-size: 12.5px; color: var(--ink-muted); margin: -6px 0 16px 0; line-height: 1.55;
+             padding-left: 12px; border-left: 2px solid var(--rule); }
+  .ix-hint kbd { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; background: var(--chip-bg);
+                 color: var(--chip-fg); border-radius: 3px; padding: 1px 5px; }
+  .ix-phase { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase;
+              letter-spacing: 0.09em; padding: 3px 10px; border-radius: 11px; font-weight: 600; }
+  .ix-phase.assign { background: var(--tint-a2); color: var(--accent); }
+  .ix-phase.update { background: var(--tint-b2); color: var(--accent-2); }
+  .ix-phase.done { background: var(--tint-c2); color: var(--accent-3); }
+  /* stepping: what lies ahead stays readable; the current step is what shouts */
+  [data-step] { transition: opacity 0.15s ease, background-color 0.15s ease; }
+  .ix-future { opacity: 0.42; }
+  .ix-mode-hide .ix-future { display: none; }
+  .ix-mode-all .ix-future { opacity: 1; }
+  .ix-now { background: rgba(var(--accent-rgb), 0.14) !important;
+            box-shadow: inset 3px 0 0 var(--accent); border-radius: 3px; }
+  .cram-card { border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 8px;
+    padding: 14px 18px; background: var(--surface); box-shadow: var(--shadow); break-inside: avoid; }
+  .cram-card h3 { margin: 0 0 8px 0; font-family: 'Fraunces', serif; font-size: 17px; color: var(--accent); }
+  .cram-card ul { margin: 0; padding-left: 18px; }
+  .cram-card li { font-size: 13px; margin-bottom: 5px; line-height: 1.45; }
+  .cram-card .term { font-weight: 600; color: var(--ink); }
+  /* ---- Site search ---- */
+  .search-box { position: relative; margin-bottom: 20px; }
+  .search-box input { width: 100%; box-sizing: border-box; font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px; padding: 9px 28px 9px 28px; border: 1px solid var(--rule); border-radius: 7px;
+    background: var(--surface-2); color: var(--ink); }
+  .search-box input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .search-box input::placeholder { color: var(--ink-muted); }
+  .search-box .s-ico { position: absolute; left: 9px; top: 50%; transform: translateY(-55%);
+    font-size: 15px; color: var(--ink-muted); pointer-events: none; }
+  .search-box .s-clr { position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+    border: none; background: none; color: var(--ink-muted); font-size: 17px; cursor: pointer;
+    line-height: 1; padding: 1px 5px 3px 5px; border-radius: 4px; display: none; }
+  .search-box .s-clr:hover { color: var(--accent-2); background: rgba(var(--accent2-rgb), 0.1); }
+  .search-box.filled .s-clr { display: block; }
+  .search-results { position: fixed; z-index: 70; background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 10px; box-shadow: var(--shadow); max-height: 66vh; overflow-y: auto; padding: 5px; }
+  .sr-meta { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; text-transform: uppercase;
+    letter-spacing: 0.09em; color: var(--ink-muted); padding: 7px 9px 8px 9px;
+    border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
+  .sr-item { display: block; width: 100%; text-align: left; background: none; border: none; cursor: pointer;
+    padding: 8px 10px; border-radius: 6px; font-family: inherit; color: var(--ink); }
+  .sr-item:hover, .sr-item.sel { background: rgba(var(--accent-rgb), 0.11); }
+  .sr-crumb { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--accent); margin-bottom: 3px; }
+  .sr-crumb .sep { color: var(--ink-muted); }
+  .sr-snip { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+  .sr-none { padding: 16px 11px; font-size: 13px; color: var(--ink-muted); line-height: 1.55; }
+  .sr-snip mark, mark.ns-mark { background: rgba(var(--highlight-rgb), 0.6); color: var(--ink);
+    padding: 0 1px; border-radius: 2px; }
+  .search-flash { animation: nsFlash 2.4s ease-out; border-radius: 4px; }
+  /* ============================================================
+     SECTION SWITCHING
+     One section at a time. This lives here rather than in each module's
+     stylesheet because a module that forgets it does not look broken —
+     every section simply renders at once, stacked, and clicking a nav
+     title appears to do nothing (it scrolls to the top, where the first
+     section still is). Two modules shipped that way before this moved.
+     Printing wants the opposite: everything, in order.
+     ============================================================ */
+  .topic-section { display: none; }
+  .topic-section.active { display: block; }
+  @media print {
+    aside, .tool, .no-print, .search-box, .search-results { display: none !important; }
+    .topic-section { display: block !important; }
+    main { padding: 0; max-width: 100%; }
+  }
+
+  /* A short aside under a tool's output: what the numbers mean, or what to
+     try next. Muted so it reads as commentary, not as part of the result. */
+  .tool-note {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+  .tool-note + .tool-note { margin-top: 4px; }

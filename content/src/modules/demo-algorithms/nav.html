@@ -1,0 +1,64 @@
+    <div class="brand">StudyKit <span class="accent">demo</span></div>
+    <div class="brand-sub">Algorithms in Motion</div>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Switch between light and dark theme">
+      <span class="tt-dot" aria-hidden="true"></span><span class="tt-label" id="tt-label">Light</span>
+    </button>
+    <div class="search-box" id="ns-box">
+      <span class="s-ico" aria-hidden="true">&#9906;</span>
+      <input type="search" id="ns-input" placeholder="Search these notes…" autocomplete="off"
+             spellcheck="false" aria-label="Search these notes"
+             oninput="nsInput()" onkeydown="nsKey(event)" onfocus="nsInput()">
+      <button class="s-clr" onclick="nsClear()" title="Clear search" aria-label="Clear search">&times;</button>
+    </div>
+    <div class="search-results" id="ns-results" hidden></div>
+
+    <nav>
+      <ul>
+        <li class="topic">
+          <div class="topic-label">Start here</div>
+          <a class="topic-title" href="#" onclick="showSection('start'); return false;">What this module is</a>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Topic 01</div>
+          <a class="topic-title" href="#" onclick="showSection('topic1'); return false;">Sorting by Comparison</a>
+          <ul class="subsection">
+            <li><a href="#t1-problem" onclick="showSection('topic1')">The problem, precisely</a></li>
+            <li><a href="#t1-insertion" onclick="showSection('topic1')">Insertion and selection</a></li>
+            <li><a href="#t1-merge" onclick="showSection('topic1')">Merge sort</a></li>
+            <li><a href="#t1-quick" onclick="showSection('topic1')">Quicksort</a></li>
+            <li><a href="#t1-viz" onclick="showSection('topic1')">🛠️ Step through a sort</a></li>
+            <li><a href="#t1-count" onclick="showSection('topic1')">🛠️ Count the comparisons</a></li>
+            <li><a href="#t1-bound" onclick="showSection('topic1')">The n log n floor</a></li>
+          </ul>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Topic 02</div>
+          <a class="topic-title" href="#" onclick="showSection('topic2'); return false;">How Fast Is Fast?</a>
+          <ul class="subsection">
+            <li><a href="#t2-why" onclick="showSection('topic2')">Counting steps, not seconds</a></li>
+            <li><a href="#t2-bigo" onclick="showSection('topic2')">O, Ω and Θ</a></li>
+            <li><a href="#t2-plot" onclick="showSection('topic2')">🛠️ Growth curves</a></li>
+            <li><a href="#t2-cross" onclick="showSection('topic2')">🛠️ Constants vs growth</a></li>
+            <li><a href="#t2-bsearch" onclick="showSection('topic2')">Logarithms in the wild</a></li>
+            <li><a href="#t2-bstool" onclick="showSection('topic2')">🛠️ Binary search</a></li>
+          </ul>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Topic 03</div>
+          <a class="topic-title" href="#" onclick="showSection('topic3'); return false;">Binary Search Trees</a>
+          <ul class="subsection">
+            <li><a href="#t3-what" onclick="showSection('topic3')">The invariant</a></li>
+            <li><a href="#t3-ops" onclick="showSection('topic3')">Search, insert, traverse</a></li>
+            <li><a href="#t3-build" onclick="showSection('topic3')">🛠️ Grow a tree</a></li>
+            <li><a href="#t3-shape" onclick="showSection('topic3')">Why shape is everything</a></li>
+            <li><a href="#t3-random" onclick="showSection('topic3')">🛠️ Random trees are short</a></li>
+            <li><a href="#t3-balance" onclick="showSection('topic3')">Where to go next</a></li>
+          </ul>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Revision</div>
+          <a class="topic-title" href="#" onclick="showSection('cram'); return false;">Cram sheet</a>
+          <a class="topic-title" href="#" onclick="showSection('practice'); return false;">Self-test</a>
+        </li>
+      </ul>
+    </nav>

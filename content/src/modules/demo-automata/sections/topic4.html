@@ -1,0 +1,84 @@
+    <section id="topic4" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Topic 04</div>
+        <h1>Matching Without Machines</h1>
+        <div class="topic-subtitle">Brzozowski derivatives: rewrite the expression, one symbol at a time</div>
+      </div>
+
+      <h2 id="t4-idea">What is left to match</h2>
+      <p>Suppose a word starts with the symbol c. What must the rest of the word look like, for the whole thing
+      to match r? That set of "rests" is a language too, and it is regular — in fact it can be described by a
+      new expression computed from r by a few simple rules. It is called the <strong>derivative</strong> of r by
+      c, written ∂<sub>c</sub>r.</p>
+      <p>Matching then needs no automaton at all: take the derivative by the first symbol, then by the second, and
+      so on. When the word runs out, ask one question of the expression that is left: <strong>does it match the
+      empty word?</strong> If so, the original word matched.</p>
+
+      <h2 id="t4-rules">The rules</h2>
+      <p>First, <strong>nullability</strong> ν(r) — does r match ε? ε, r* and r? do; a symbol and ∅ do not; r|s does
+      if either side does; rs does if both do.</p>
+      <table>
+        <tr><th>r</th><th>∂<sub>c</sub>r</th><th>why</th></tr>
+        <tr><td>∅ or ε</td><td>∅</td><td>neither can begin with c</td></tr>
+        <tr><td>c</td><td>ε</td><td>reading c finishes it</td></tr>
+        <tr><td>d ≠ c</td><td>∅</td><td>wrong symbol</td></tr>
+        <tr><td>r | s</td><td>∂<sub>c</sub>r | ∂<sub>c</sub>s</td><td>either branch may continue</td></tr>
+        <tr><td>r s</td><td>(∂<sub>c</sub>r) s, plus ∂<sub>c</sub>s if ν(r)</td><td>c comes from r — or, if r can be empty, from s</td></tr>
+        <tr><td>r*</td><td>(∂<sub>c</sub>r) r*</td><td>finish one copy of r, then any number more</td></tr>
+      </table>
+
+      <div class="callout warn">
+        <div class="callout-label">Simplify as you go</div>
+        Applied naively the rules leave clutter like <code>∅b|εa*</code> that grows with every step. A handful of
+        identities keep it tidy: ∅|r = r, ∅r = ∅, εr = r, r|r = r, (r*)* = r*. With them in place an expression has
+        only finitely many distinct derivatives — so the derivatives themselves can be used as the states of a DFA.
+      </div>
+
+      <h3 id="t4-tool">🛠️ Interactive: derivative matcher</h3>
+      <div class="tool" data-run="derivTool">
+        <div class="tool-header">
+          <span class="tool-badge">Matcher</span>
+          <h3>Derivative by derivative</h3>
+        </div>
+        <div class="tool-desc">Each row is the expression after reading one more symbol. Watch for ∅: once it appears, the match has failed.</div>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="dv-preset">examples</label>
+            <select id="dv-preset" onchange="auPreset(this, 'dv-re')">
+              <option value="">— choose —</option>
+              <option value="(ab|a)*b§aabab">a tricky choice</option>
+              <option value="(a|b)*abb§babb">ends in abb</option>
+              <option value="a(b|c)*d§abcbd">a, then b's and c's, then d</option>
+              <option value="(aa)*§aaa">even number of a's</option>
+            </select>
+          </div>
+          <div class="tool-field" style="flex:1; min-width:180px;">
+            <label for="dv-re">expression</label>
+            <input type="text" id="dv-re" value="(ab|a)*b" style="width:100%;">
+          </div>
+          <div class="tool-field">
+            <label for="dv-word">word</label>
+            <input type="text" id="dv-word" data-word value="aabab" style="width:130px;">
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="dv-output" class="tool-output"></div>
+      </div>
+
+      <h2 id="t4-why">Why it works, and why it ends</h2>
+      <p>Correctness is one line: w = c₁c₂…cₙ matches r exactly when c₂…cₙ matches ∂<sub>c₁</sub>r, and so on down to
+      the empty word, which matches exactly when the final expression is nullable. Each rule is just this fact
+      unfolded for one kind of expression.</p>
+      <p>Termination as a <em>DFA</em> is the deeper result: Brzozowski showed that, up to the simplifications
+      above, a regular expression has finitely many derivatives. Take each distinct derivative as a state, the
+      derivative by c as the c-arrow, and nullable ones as accepting, and you have a DFA built straight from the
+      expression — no NFA, no subsets. Matchers built on this idea are compact, handle extensions such as
+      intersection and complement naturally, and compute only the states the input needs.</p>
+
+      <div class="callout exam">
+        <div class="callout-label">The pipeline, summarised</div>
+        Expression → (Thompson) NFA → (subsets) DFA → (refinement) minimal DFA, or expression → (derivatives) DFA
+        directly. Every arrow preserves the language, so all of them accept exactly the same words — which is what
+        the test suite behind this page checks, on thousands of random expressions and words.
+      </div>
+    </section>

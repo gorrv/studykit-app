@@ -1,0 +1,60 @@
+    <section id="cram" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Revision</div>
+        <h1>Cram sheet</h1>
+        <div class="topic-subtitle">every fact the tools rely on</div>
+      </div>
+
+      <div class="cram-grid">
+        <div class="cram-card">
+          <h3>gcd</h3>
+          <ul>
+            <li>gcd(a, b) = gcd(b, a mod b); gcd(a, 0) = a.</li>
+            <li>O(log min(a, b)) steps; Fibonacci pairs are the worst case.</li>
+            <li><span class="term">Bézout</span>: gcd(a, b) = s·a + t·b; the extended algorithm tracks s, t row by row.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Primes</h3>
+          <ul>
+            <li>Unique factorisation; infinitely many primes.</li>
+            <li>Sieve: cross out from p², stop when p² &gt; n.</li>
+            <li>About n / ln n primes up to n.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Modular arithmetic</h3>
+          <ul>
+            <li>a ≡ b (mod n) ⇔ n | a − b. Reduce at every step.</li>
+            <li>a⁻¹ mod n exists ⇔ gcd(a, n) = 1; found by extended Euclid.</li>
+            <li>ℤ/p is a field: every non-zero element is invertible.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>φ and orders</h3>
+          <ul>
+            <li>φ(p) = p − 1, φ(p<sup>k</sup>) = p<sup>k</sup> − p<sup>k−1</sup>, φ(mn) = φ(m)φ(n) for coprime m, n.</li>
+            <li>φ(pq) = (p − 1)(q − 1).</li>
+            <li>Euler: a<sup>φ(n)</sup> ≡ 1 for units a; the order of a divides φ(n).</li>
+            <li>Fermat test can be fooled: 561 is a Carmichael number.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Square and multiply</h3>
+          <ul>
+            <li>Bits left to right: square always, multiply on a 1.</li>
+            <li>b-bit exponent: b − 1 squarings, ≤ b − 1 multiplies.</li>
+            <li>Make it constant-time or the bits leak.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>RSA</h3>
+          <ul>
+            <li>n = pq, φ = (p−1)(q−1), gcd(e, φ) = 1, d = e⁻¹ mod φ.</li>
+            <li>Encrypt c = m<sup>e</sup> mod n; decrypt m = c<sup>d</sup> mod n.</li>
+            <li>Works because ed = 1 + kφ and Euler.</li>
+            <li>Textbook RSA is deterministic and malleable — real RSA pads.</li>
+          </ul>
+        </div>
+      </div>
+    </section>

@@ -1,0 +1,45 @@
+    <section id="practice" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Revision</div>
+        <h1>Self-test</h1>
+        <div class="topic-subtitle">fresh questions every time, marked by the same code the tools run</div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-label">How this works</div>
+        Each question is generated from random data, so you cannot pass by remembering an answer — you have to
+        do the working. Answers are whole numbers; type <code>none</code> when an inverse does not exist.
+      </div>
+
+      <h2 id="pr-selftest">Question generator</h2>
+      <div class="tool" data-run="qzNext">
+        <div class="tool-header">
+          <span class="tool-badge">Practice</span>
+          <h3>Generate a question and mark my answer</h3>
+        </div>
+        <div class="tool-desc">Pick a topic, or leave it on everything.</div>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="qz-topic">topic</label>
+            <select id="qz-topic">
+              <option value="all">everything</option>
+              <option value="euclid">gcd and inverses</option>
+              <option value="modular">modular arithmetic</option>
+              <option value="power">fast powering</option>
+              <option value="rsa">RSA</option>
+            </select>
+          </div>
+          <button class="tool-btn green" onclick="qzNext()">New question ▶</button>
+          <button class="tool-btn secondary" onclick="qzReveal()">Show answer</button>
+          <button class="tool-btn danger" onclick="qzResetScore()">Reset score</button>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="qz-output" class="tool-output"></div>
+      </div>
+
+      <div class="callout exam">
+        <div class="callout-label">If you get one wrong</div>
+        Read the explanation, then reproduce the question in the matching tool — the same pair in the Euclid ladder,
+        the same power in the square-and-multiply strip — and step through it until the answer is obvious.
+      </div>
+    </section>

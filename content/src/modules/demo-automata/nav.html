@@ -1,0 +1,69 @@
+    <div class="brand">StudyKit <span class="accent">demo</span></div>
+    <div class="brand-sub">Regular Languages, Machine by Machine</div>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Switch between light and dark theme">
+      <span class="tt-dot" aria-hidden="true"></span><span class="tt-label" id="tt-label">Light</span>
+    </button>
+    <div class="search-box" id="ns-box">
+      <span class="s-ico" aria-hidden="true">&#9906;</span>
+      <input type="search" id="ns-input" placeholder="Search these notes…" autocomplete="off"
+             spellcheck="false" aria-label="Search these notes"
+             oninput="nsInput()" onkeydown="nsKey(event)" onfocus="nsInput()">
+      <button class="s-clr" onclick="nsClear()" title="Clear search" aria-label="Clear search">&times;</button>
+    </div>
+    <div class="search-results" id="ns-results" hidden></div>
+
+    <nav>
+      <ul>
+        <li class="topic">
+          <div class="topic-label">Start here</div>
+          <a class="topic-title" href="#" onclick="showSection('start'); return false;">What this module is</a>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Topic 01</div>
+          <a class="topic-title" href="#" onclick="showSection('topic1'); return false;">From Expression to Machine</a>
+          <ul class="subsection">
+            <li><a href="#t1-lang" onclick="showSection('topic1')">Words and languages</a></li>
+            <li><a href="#t1-regex" onclick="showSection('topic1')">Regular expressions</a></li>
+            <li><a href="#t1-nfa" onclick="showSection('topic1')">Nondeterministic automata</a></li>
+            <li><a href="#t1-thompson" onclick="showSection('topic1')">Thompson's construction</a></li>
+            <li><a href="#t1-tool" onclick="showSection('topic1')">🛠️ Build and run an NFA</a></li>
+          </ul>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Topic 02</div>
+          <a class="topic-title" href="#" onclick="showSection('topic2'); return false;">Removing the Guesswork</a>
+          <ul class="subsection">
+            <li><a href="#t2-dfa" onclick="showSection('topic2')">Deterministic automata</a></li>
+            <li><a href="#t2-subset" onclick="showSection('topic2')">The subset construction</a></li>
+            <li><a href="#t2-tool" onclick="showSection('topic2')">🛠️ Subset construction, step by step</a></li>
+            <li><a href="#t2-blowup" onclick="showSection('topic2')">How big can it get?</a></li>
+          </ul>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Topic 03</div>
+          <a class="topic-title" href="#" onclick="showSection('topic3'); return false;">The Smallest Machine</a>
+          <ul class="subsection">
+            <li><a href="#t3-equiv" onclick="showSection('topic3')">Indistinguishable states</a></li>
+            <li><a href="#t3-moore" onclick="showSection('topic3')">Partition refinement</a></li>
+            <li><a href="#t3-tool" onclick="showSection('topic3')">🛠️ Minimise and run</a></li>
+            <li><a href="#t3-same" onclick="showSection('topic3')">Deciding equivalence</a></li>
+            <li><a href="#t3-eqtool" onclick="showSection('topic3')">🛠️ Equivalence checker</a></li>
+          </ul>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Topic 04</div>
+          <a class="topic-title" href="#" onclick="showSection('topic4'); return false;">Matching Without Machines</a>
+          <ul class="subsection">
+            <li><a href="#t4-idea" onclick="showSection('topic4')">What is left to match</a></li>
+            <li><a href="#t4-rules" onclick="showSection('topic4')">The rules</a></li>
+            <li><a href="#t4-tool" onclick="showSection('topic4')">🛠️ Derivative matcher</a></li>
+            <li><a href="#t4-why" onclick="showSection('topic4')">Why it works, and why it ends</a></li>
+          </ul>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Revision</div>
+          <a class="topic-title" href="#" onclick="showSection('cram'); return false;">Cram sheet</a>
+          <a class="topic-title" href="#" onclick="showSection('practice'); return false;">Self-test</a>
+        </li>
+      </ul>
+    </nav>

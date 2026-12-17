@@ -1,0 +1,176 @@
+    <section id="topic1" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Topic 01</div>
+        <h1>Sorting by Comparison</h1>
+        <div class="topic-subtitle">four ways to put things in order, and a floor none of them can get under</div>
+      </div>
+
+      <p>Sorting is the most studied problem in computing for a simple reason: it is everywhere, and the
+      obvious solutions are slow. It is also the cleanest place to learn how to <em>measure</em> an
+      algorithm, because there is one operation that clearly matters — comparing two items — and we can
+      count it exactly.</p>
+
+      <h2 id="t1-problem">The problem, precisely</h2>
+      <p>Given a list <code>a[0..n−1]</code>, rearrange it so that <code>a[0] ≤ a[1] ≤ … ≤ a[n−1]</code>.
+      A <strong>comparison sort</strong> may learn about the items only by asking "is <code>x &lt; y</code>?".
+      It cannot peek at digits or bits. That restriction is what makes the sort general — the same code
+      sorts numbers, names or dates, given a comparison — and it is also what limits how fast it can go.</p>
+
+      <table>
+        <tr><th>Term</th><th>Meaning</th></tr>
+        <tr><td><strong>In place</strong></td><td>Uses only O(1) memory beyond the array (a few indices). Insertion, selection and quicksort are; textbook merge sort is not — it needs an n-item buffer.</td></tr>
+        <tr><td><strong>Stable</strong></td><td>Items that compare equal keep their original order. Matters when sorting records by one field after another. Insertion and merge sort are stable; selection sort and Lomuto quicksort are not.</td></tr>
+        <tr><td><strong>Inversion</strong></td><td>A pair of positions <code>i &lt; j</code> with <code>a[i] &gt; a[j]</code>. A sorted list has none; a reversed one has n(n−1)/2, every pair.</td></tr>
+        <tr><td><strong>Adaptive</strong></td><td>Runs faster on input that is already nearly sorted.</td></tr>
+      </table>
+
+      <h2 id="t1-insertion">Insertion sort and selection sort</h2>
+      <p><strong>Insertion sort</strong> grows a sorted prefix. At each step it takes the next item and walks
+      it left, swapping with every larger neighbour, until it meets something no larger. It is how most people
+      sort a hand of cards.</p>
+      <p>Every swap fixes exactly one inversion — the two items swapped were out of order and now are not, and no
+      other pair changes. So insertion sort performs <strong>exactly as many swaps as the input has
+      inversions</strong>. On sorted input that is zero, and the whole run costs n − 1 comparisons; on reversed
+      input it is n(n−1)/2. That makes it the best simple choice for small or nearly sorted lists, which is why
+      real library sorts switch to it for short runs.</p>
+      <p><strong>Selection sort</strong> instead grows a prefix of the smallest items in their final positions:
+      scan the rest for the minimum, swap it to the front of the unsorted part, repeat. It makes n(n−1)/2
+      comparisons regardless of input — it never notices when the work is already done — but only n − 1 swaps,
+      which can matter when writes are expensive.</p>
+
+      <div class="callout warn">
+        <div class="callout-label">The trap</div>
+        Both are Θ(n²) in the worst case, but "both quadratic" hides a real difference. On nearly sorted data
+        insertion sort is close to linear and selection sort is not. Run both on the <em>nearly sorted</em>
+        preset below and compare their comparison counts.
+      </div>
+
+      <h2 id="t1-merge">Merge sort: divide, conquer, merge</h2>
+      <p>Split the list in half, sort each half recursively, then <strong>merge</strong> the two sorted halves by
+      repeatedly taking the smaller of their two front items. Merging two runs with n items between them takes
+      at most n − 1 comparisons, because each comparison outputs one item and the last one needs no comparison.</p>
+      <p>There are log₂ n levels of halving, and each level does at most n comparisons in total across all its
+      merges. So merge sort makes at most about <strong>n log₂ n</strong> comparisons — on every input, best
+      case and worst case alike. The cost is the extra buffer.</p>
+
+      <div class="callout exam">
+        <div class="callout-label">The recurrence</div>
+        If T(n) is the worst-case comparison count, then T(1) = 0 and T(n) ≤ 2T(n/2) + n − 1. Unrolling it:
+        k levels down there are 2<sup>k</sup> sub-problems of size n/2<sup>k</sup>, each paying under n/2<sup>k</sup>
+        to merge — under n per level, for log₂ n levels. Hence T(n) = O(n log n).
+      </div>
+
+      <h2 id="t1-quick">Quicksort: partition first, then recurse</h2>
+      <p>Quicksort does the work <em>before</em> recursing instead of after. Pick a <strong>pivot</strong>,
+      rearrange the list so everything smaller comes before it and everything else after, and the pivot is now
+      in its final place. Recurse on the two sides; no merge is needed.</p>
+      <p>The version below uses the <strong>Lomuto</strong> partition with the last item as pivot: scan left to
+      right, and swap each item smaller than the pivot into a growing block on the left. A partition of m items
+      costs m − 1 comparisons.</p>
+      <ul>
+        <li><strong>Good pivots</strong> split the list roughly in half, giving the same log₂ n levels as merge
+        sort: Θ(n log n).</li>
+        <li><strong>Bad pivots</strong> split off one item at a time. With "last item as pivot", already-sorted input
+        does exactly that, costing n(n−1)/2 comparisons — try the <em>sorted</em> preset.</li>
+        <li><strong>Random pivots</strong> make the bad case vanishingly unlikely: the expected count is about
+        1.39 n log₂ n, and in practice quicksort is usually the fastest of the four because its inner loop is
+        so tight.</li>
+      </ul>
+
+      <h3 id="t1-viz">🛠️ Interactive: step through a sort</h3>
+      <p>Pick an algorithm and an input. Each frame is one event — a comparison, a swap, or (for merge sort) a
+      write into the merged run. The bracket under the bars marks the part of the array currently being merged or
+      partitioned.</p>
+
+      <div class="tool" data-run="sortViz">
+        <div class="tool-header">
+          <span class="tool-badge">Visualiser</span>
+          <h3>Sorting, one comparison at a time</h3>
+        </div>
+        <div class="tool-desc">Up to 40 whole numbers. Duplicates are allowed — watch what stability means.</div>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="sv-alg">algorithm</label>
+            <select id="sv-alg">
+              <option value="insertion">insertion sort</option>
+              <option value="selection">selection sort</option>
+              <option value="merge">merge sort</option>
+              <option value="quick">quicksort (Lomuto, last pivot)</option>
+            </select>
+          </div>
+          <div class="tool-field">
+            <label for="sv-preset">load an input</label>
+            <select id="sv-preset" onchange="sortVizPreset(this)">
+              <option value="custom">— choose —</option>
+              <option value="example">small example</option>
+              <option value="random">random</option>
+              <option value="nearly">nearly sorted</option>
+              <option value="sorted">already sorted</option>
+              <option value="reversed">reversed</option>
+              <option value="few">few distinct values</option>
+            </select>
+          </div>
+          <div class="tool-field" style="flex:1; min-width:240px;">
+            <label for="sv-input">array</label>
+            <input type="text" id="sv-input" value="7, 2, 9, 4, 4, 1, 8, 3" style="width:100%;">
+          </div>
+          <button class="tool-btn secondary" onclick="sortVizShuffle()">Shuffle</button>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="sv-output" class="tool-output"></div>
+      </div>
+
+      <h3 id="t1-count">🛠️ Interactive: count the comparisons</h3>
+      <p>The visualiser shows <em>how</em>; this shows <em>how much</em>. All four algorithms sort the same
+      input of size n, and the bars show how many comparisons each needed. The chart beneath repeats the
+      experiment at sixteen sizes, so you can see the shape of each curve, not just one point on it.</p>
+
+      <div class="tool" data-run="sortCount">
+        <div class="tool-header">
+          <span class="tool-badge">Experiment</span>
+          <h3>Comparison counts, head to head</h3>
+        </div>
+        <div class="tool-desc">Drag n. The quadratic sorts bend upwards; the n log n ones barely leave the floor.</div>
+        <div class="tool-controls">
+          <div class="vz-range-field">
+            <label for="sc-n">n = <span class="vz-val" id="sc-n-v">128</span></label>
+            <input type="range" id="sc-n" min="8" max="512" step="8" value="128" oninput="kitRange(this)">
+          </div>
+          <div class="tool-field">
+            <label for="sc-kind">input order</label>
+            <select id="sc-kind">
+              <option value="random">random</option>
+              <option value="nearly">nearly sorted</option>
+              <option value="sorted">sorted</option>
+              <option value="reversed">reversed</option>
+              <option value="few">few distinct values</option>
+            </select>
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="sc-output" class="tool-output"></div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-label">Things to try</div>
+        <ul>
+          <li>Set the order to <em>sorted</em>: insertion sort drops to n − 1 comparisons, while quicksort climbs to n(n−1)/2 — the same as selection sort.</li>
+          <li>Set it to <em>reversed</em>: insertion sort now hits n(n−1)/2 as well, and merge sort actually gets <em>cheaper</em> (each merge empties one run early).</li>
+          <li>On <em>random</em> input at n = 512, quicksort typically uses a little more than merge sort — the 1.39 factor — yet is often faster in real programs, because comparisons are not the only cost.</li>
+        </ul>
+      </div>
+
+      <h2 id="t1-bound">The n log n floor</h2>
+      <p>Is n log n the best a comparison sort can do? Yes, and the argument is short enough to remember.
+      There are n! possible orderings of n distinct items, and the algorithm must eventually tell them all
+      apart, since each one needs a different rearrangement. Every comparison has two outcomes, so after k
+      comparisons the algorithm can have distinguished at most 2<sup>k</sup> cases. It needs
+      2<sup>k</sup> ≥ n!, that is k ≥ log₂(n!) — and log₂(n!) is about n log₂ n − 1.44 n.</p>
+
+      <div class="callout exam">
+        <div class="callout-label">Take-away</div>
+        Any comparison sort needs Ω(n log n) comparisons in the worst case. Merge sort meets that bound, so it
+        is asymptotically optimal. Sorts that beat it — counting sort, radix sort — do so by <em>not</em> being
+        comparison sorts: they look inside the keys.
+      </div>
+    </section>

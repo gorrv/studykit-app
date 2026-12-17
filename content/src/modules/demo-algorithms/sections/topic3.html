@@ -1,0 +1,137 @@
+    <section id="topic3" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Topic 03</div>
+        <h1>Binary Search Trees</h1>
+        <div class="topic-subtitle">binary search that survives insertions — as long as the shape holds</div>
+      </div>
+
+      <p>Binary search on a sorted array is fast to query and slow to change: inserting one item means shifting
+      everything after it. A <strong>binary search tree</strong> keeps the halving behaviour of binary search
+      while allowing cheap insertions, by storing the "middle" decisions as links instead of positions.</p>
+
+      <h2 id="t3-what">The invariant</h2>
+      <p>A BST is a binary tree where every node holds a key, and for every node <em>v</em>:</p>
+      <div class="callout exam">
+        <div class="callout-label">BST property</div>
+        every key in v's <strong>left</strong> subtree is smaller than v's key, and every key in its
+        <strong>right</strong> subtree is larger.
+      </div>
+      <p>Note the word <em>every</em>. It is not enough for each node to be larger than its left child and smaller
+      than its right child; a key deep in the left subtree must still be smaller than the root. The most direct
+      consequence: an <strong>in-order traversal</strong> (left subtree, node, right subtree) lists the keys in
+      sorted order. That is a handy test of whether a tree really is a BST.</p>
+
+      <h2 id="t3-ops">Search, insert, traverse</h2>
+      <ul>
+        <li><strong>Search</strong> for k: start at the root. If k equals the key, done; if smaller, go left; if
+        larger, go right. Falling off the tree means k is absent.</li>
+        <li><strong>Insert</strong> k: search for it. If it is absent, the search ends at an empty link — exactly
+        the place where k belongs. Hang a new leaf there. Nothing else moves.</li>
+        <li><strong>Traverse</strong>: in-order gives sorted output; <em>pre-order</em> (node first) lists a tree
+        in an order that rebuilds the same tree when re-inserted; <em>post-order</em> (node last) is the order to
+        free memory in, children before parents.</li>
+      </ul>
+      <p>Each operation follows one path from the root, so its cost is proportional to the depth it reaches —
+      at most the tree's <strong>height</strong>, the number of edges on the longest root-to-leaf path.</p>
+
+      <h3 id="t3-build">🛠️ Interactive: grow a tree</h3>
+      <p>Each frame inserts one key; the comparisons it made are highlighted, and the new leaf is filled in. Add
+      a key to search for and the last frame traces that search. The positions are not arbitrary: each node is
+      drawn at its in-order rank from left to right, which is why edges never cross.</p>
+
+      <div class="tool" data-run="bstBuild">
+        <div class="tool-header">
+          <span class="tool-badge">Visualiser</span>
+          <h3>Insertion, one key at a time</h3>
+        </div>
+        <div class="tool-desc">Up to 31 keys. The presets show the best and worst insertion orders for the same set of keys.</div>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="bt-preset">load an order</label>
+            <select id="bt-preset" onchange="bstPreset(this)">
+              <option value="custom">— choose —</option>
+              <option value="random">random order</option>
+              <option value="balanced">middle-first (balanced)</option>
+              <option value="sorted">sorted (worst case)</option>
+              <option value="zigzag">zig-zag</option>
+            </select>
+          </div>
+          <div class="tool-field" style="flex:1; min-width:220px;">
+            <label for="bt-keys">keys, in insertion order</label>
+            <input type="text" id="bt-keys" value="50, 30, 70, 20, 40, 60, 80, 35, 65" style="width:100%;">
+          </div>
+          <div class="tool-field">
+            <label for="bt-find">then search for</label>
+            <input type="number" id="bt-find" value="65" style="width:100px;">
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="bt-output" class="tool-output"></div>
+      </div>
+
+      <h2 id="t3-shape">Why shape is everything</h2>
+      <p>The same set of keys can produce wildly different trees depending on the order they arrive in.</p>
+      <div class="compare-2">
+        <div class="mode-box" style="border-color: var(--accent-3);">
+          <h4>Balanced</h4>
+          <ul>
+            <li>Insert the median first, then the medians of each half, and so on.</li>
+            <li>Height ⌈log₂(n+1)⌉ − 1: about 20 for a million keys.</li>
+            <li>Every operation costs O(log n).</li>
+          </ul>
+        </div>
+        <div class="mode-box" style="border-color: var(--accent-2);">
+          <h4>Degenerate</h4>
+          <ul>
+            <li>Insert keys in sorted order: each new key is the largest yet and goes to the far right.</li>
+            <li>Height n − 1: the "tree" is a linked list.</li>
+            <li>Every operation costs O(n) — binary search has become linear search.</li>
+          </ul>
+        </div>
+      </div>
+      <p>Sorted input is not an exotic case: it is what you get from reading back a file you wrote in order, or
+      from auto-increment IDs. A plain BST is only as good as the order its keys happen to arrive in.</p>
+
+      <h3 id="t3-random">🛠️ Interactive: random trees are short</h3>
+      <p>The good news is that <em>random</em> insertion orders are overwhelmingly kind. This experiment builds
+      many trees from random permutations of 1…n and plots how tall they came out. The expected height grows like
+      about 4.3 ln n — logarithmic — and the spread is narrow.</p>
+
+      <div class="tool" data-run="bstShape">
+        <div class="tool-header">
+          <span class="tool-badge">Experiment</span>
+          <h3>Heights of random BSTs</h3>
+        </div>
+        <div class="tool-desc">Every run is seeded by n and the trial count, so the same settings give the same chart.</div>
+        <div class="tool-controls">
+          <div class="vz-range-field">
+            <label for="bh-n">keys n = <span class="vz-val" id="bh-n-v">63</span></label>
+            <input type="range" id="bh-n" min="4" max="255" value="63" oninput="kitRange(this)">
+          </div>
+          <div class="vz-range-field">
+            <label for="bh-t">trees built = <span class="vz-val" id="bh-t-v">300</span></label>
+            <input type="range" id="bh-t" min="50" max="1000" step="50" value="300" oninput="kitRange(this)">
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="bh-output" class="tool-output"></div>
+      </div>
+
+      <h2 id="t3-balance">Where to go next: keeping trees balanced</h2>
+      <p>Since we cannot choose the order keys arrive in, practical trees repair their own shape. After each
+      insertion they check a local balance condition and, if it fails, perform a <strong>rotation</strong> — a
+      constant-time re-linking of three nodes that preserves the BST property while shifting height from one
+      side to the other.</p>
+      <ul>
+        <li><strong>AVL trees</strong> keep the two subtree heights of every node within one of each other.</li>
+        <li><strong>Red-black trees</strong> use a looser colouring rule, rotate less often, and power the ordered
+        maps in many standard libraries.</li>
+        <li><strong>B-trees</strong> give each node many keys and many children, so a tree of a billion keys is only a
+        handful of levels deep — the structure behind most databases and file systems.</li>
+      </ul>
+      <div class="callout tip">
+        <div class="callout-label">The one-sentence summary</div>
+        BST operations cost O(height); height ranges from log₂ n to n − 1 depending on insertion order; balanced
+        variants guarantee O(log n) by doing a constant amount of repair work per update.
+      </div>
+    </section>

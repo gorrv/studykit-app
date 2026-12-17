@@ -1,0 +1,119 @@
+  /* ==========================================================================
+     VIZ — shared drawing vocabulary for the demo tools: charts, bars,
+     state diagrams, trees, tapes and stat tiles. Colours come from the
+     theme tokens only, so every drawing flips cleanly to dark mode.
+     ========================================================================== */
+  .vz-svg { width: 100%; height: auto; display: block; font-family: 'IBM Plex Mono', monospace; }
+  .vz-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+    padding: 12px; margin: 12px 0; box-shadow: var(--shadow); overflow-x: auto; }
+  .vz-grid { stroke: var(--rule); stroke-width: 1; opacity: 0.6; }
+  .vz-axis { stroke: var(--ink-muted); stroke-width: 1.2; }
+  .vz-tick { fill: var(--ink-muted); font-size: 10.5px; }
+  .vz-axlab { fill: var(--ink-soft); font-size: 11px; letter-spacing: 0.04em; }
+  .vz-vline { stroke: var(--accent-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .vz-vlab { fill: var(--accent-2); font-size: 11px; font-weight: 600; }
+  .vz-line { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .vz-dash { stroke-dasharray: 6 5; stroke-width: 1.6; }
+  .vz-dot { stroke: var(--surface); stroke-width: 1; }
+  .vz-mark { fill: var(--highlight); stroke: var(--ink); stroke-width: 1.5; }
+  .vz-s1 { stroke: var(--clu1); fill: var(--clu1); } .vz-line.vz-s1 { fill: none; }
+  .vz-s2 { stroke: var(--clu2); fill: var(--clu2); } .vz-line.vz-s2 { fill: none; }
+  .vz-s3 { stroke: var(--clu3); fill: var(--clu3); } .vz-line.vz-s3 { fill: none; }
+  .vz-s4 { stroke: var(--clu4); fill: var(--clu4); } .vz-line.vz-s4 { fill: none; }
+  .vz-s5 { stroke: var(--clu5); fill: var(--clu5); } .vz-line.vz-s5 { fill: none; }
+  .vz-s6 { stroke: var(--clu6); fill: var(--clu6); } .vz-line.vz-s6 { fill: none; }
+  .vz-s7 { stroke: var(--clu7); fill: var(--clu7); } .vz-line.vz-s7 { fill: none; }
+  .vz-s8 { stroke: var(--clu8); fill: var(--clu8); } .vz-line.vz-s8 { fill: none; }
+  .vz-s9 { stroke: var(--ink-muted); fill: var(--ink-muted); } .vz-line.vz-s9 { fill: none; }
+  .vz-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 2px 4px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--ink-soft); }
+  .vz-key { display: inline-flex; align-items: center; gap: 6px; }
+  .vz-sw { display: inline-block; width: 16px; height: 4px; border-radius: 2px; background: currentColor; }
+  .vz-sw.vz-s1 { background: var(--clu1); } .vz-sw.vz-s2 { background: var(--clu2); }
+  .vz-sw.vz-s3 { background: var(--clu3); } .vz-sw.vz-s4 { background: var(--clu4); }
+  .vz-sw.vz-s5 { background: var(--clu5); } .vz-sw.vz-s6 { background: var(--clu6); }
+  .vz-sw.vz-s7 { background: var(--clu7); } .vz-sw.vz-s8 { background: var(--clu8); }
+  .vz-sw.vz-s9 { background: var(--ink-muted); }
+  .vz-sw.box { width: 12px; height: 12px; border-radius: 3px; }
+
+  /* bars */
+  .vz-bar { fill: var(--tint-a2); stroke: var(--accent); stroke-width: 1; transition: fill 0.12s; }
+  .vz-bar.done { fill: var(--tint-c2); stroke: var(--accent-3); }
+  .vz-bar.cmp { fill: var(--highlight); stroke: var(--warn-border); }
+  .vz-bar.swp { fill: var(--accent-2); stroke: var(--accent-2); }
+  .vz-bar.wr { fill: var(--accent-4); stroke: var(--accent-4); }
+  .vz-bar.piv { fill: var(--accent); stroke: var(--accent); }
+  .vz-bar.out { opacity: 0.35; }
+  .vz-barlab { fill: var(--ink-soft); font-size: 11px; }
+  .vz-range { fill: none; stroke: var(--accent-4); stroke-width: 2; }
+  .vz-hbar { stroke: none; }
+  .vz-hlab { fill: var(--ink); font-size: 11.5px; }
+
+  /* state diagrams and trees */
+  .vz-edge { fill: none; stroke: var(--ink-muted); stroke-width: 1.4; }
+  .vz-edge.eps { stroke-dasharray: 4 3; }
+  .vz-edge.on { stroke: var(--accent-2); stroke-width: 2.6; }
+  .vz-edge.path { stroke: var(--accent); stroke-width: 2.6; }
+  .vz-head { fill: var(--ink-muted); }
+  .vz-head.on { fill: var(--accent-2); }
+  .vz-elab { fill: var(--ink-soft); font-size: 12px; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  .vz-elab.on { fill: var(--accent-2); font-weight: 600; }
+  .vz-node { fill: var(--surface-2); stroke: var(--ink-soft); stroke-width: 1.6; }
+  .vz-node.on { fill: var(--highlight); stroke: var(--warn-border); stroke-width: 2.4; }
+  .vz-node.path { fill: var(--tint-a2); stroke: var(--accent); stroke-width: 2.2; }
+  .vz-node.hit { fill: var(--tint-c2); stroke: var(--accent-3); stroke-width: 2.6; }
+  .vz-node.miss { fill: var(--tint-bad); stroke: var(--accent-2); stroke-width: 2.2; }
+  .vz-node.new { fill: var(--accent-2); stroke: var(--accent-2); }
+  .vz-node.dead { fill: var(--tint-n); stroke: var(--rule); }
+  .vz-ring { fill: none; stroke: var(--ink-soft); stroke-width: 1.3; }
+  .vz-ntext { fill: var(--ink); font-size: 12px; font-weight: 600; pointer-events: none; }
+  .vz-ntext.sm { font-size: 9.5px; font-weight: 500; }
+  .vz-ntext.inv { fill: var(--surface-2); }
+  .vz-start { stroke: var(--ink-soft); stroke-width: 1.6; }
+
+  /* tapes and strips */
+  .vz-tape { display: flex; flex-wrap: wrap; gap: 3px; margin: 10px 0; font-family: 'IBM Plex Mono', monospace; }
+  .vz-cell { min-width: 30px; height: 34px; padding: 0 6px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--rule); border-radius: 5px; background: var(--surface-2); color: var(--ink); font-size: 14px; }
+  .vz-cell.read { background: var(--tint-n2); color: var(--ink-muted); }
+  .vz-cell.here { background: var(--highlight); border-color: var(--warn-border); font-weight: 700; color: var(--ink); }
+  .vz-cell.one { background: var(--tint-a2); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .vz-cell.zero { background: var(--surface-3); color: var(--ink-muted); }
+  .vz-cell.sub { flex-direction: column; height: auto; padding: 4px 6px; font-size: 13px; line-height: 1.2; }
+  .vz-cell .vz-cap { font-size: 9px; color: var(--ink-muted); letter-spacing: 0.06em; }
+
+  /* stat tiles and frame commentary */
+  .vz-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .vz-stat { background: var(--surface-2); border: 1px solid var(--rule); border-radius: 8px; padding: 7px 12px; min-width: 92px; }
+  .vz-stat b { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 17px; color: var(--ink); font-weight: 600; }
+  .vz-stat span { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); }
+  .vz-stat.good { border-color: var(--accent-3); background: var(--tint-c); }
+  .vz-stat.bad { border-color: var(--accent-2); background: var(--tint-b2); }
+  .vz-note { font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 9px 12px; margin: 8px 0;
+    border-left: 3px solid var(--accent); background: var(--surface-3); border-radius: 0 6px 6px 0; color: var(--ink); min-height: 2.6em; }
+  .vz-mono { font-family: 'IBM Plex Mono', monospace; font-size: 13px; overflow-wrap: anywhere; }
+  .vz-range-field { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+  .vz-range-field label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-soft); }
+  .vz-range-field input[type="range"] { accent-color: var(--accent); width: 100%; }
+  .vz-range-field .vz-val { font-weight: 700; color: var(--accent); text-transform: none; letter-spacing: 0; font-size: 12px; }
+  .vz-checks { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+  .vz-hl { background: rgba(var(--highlight-rgb), 0.45); border-radius: 3px; padding: 0 2px; }
+  .vz-ok { color: var(--accent-3); font-weight: 600; }
+  .vz-no { color: var(--accent-2); font-weight: 600; }
+  .vz-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 760px) { .vz-two { grid-template-columns: 1fr; } }
+  .trace-table td.l, .trace-table th.l { text-align: left; }
+
+  /* the start page of each demo */
+  .sk-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0; }
+  .sk-hero .concept-card { padding-left: 24px; }
+  .sk-hero .concept-card h3 { font-size: 17px; }
+  @media (max-width: 900px) { .sk-hero { grid-template-columns: 1fr; } }
+  .cram-grid { columns: 2 320px; column-gap: 14px; }
+  .cram-grid .cram-card { margin: 0 0 14px 0; display: inline-block; width: 100%; }
+  .sk-hero .concept-card::before { display: none; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--rule); }
+    main { padding: 28px 18px 80px; }
+    h1 { font-size: 38px; }
+  }

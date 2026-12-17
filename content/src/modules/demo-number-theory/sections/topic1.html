@@ -1,0 +1,99 @@
+    <section id="topic1" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Topic 01</div>
+        <h1>Divisors and Primes</h1>
+        <div class="topic-subtitle">the oldest non-trivial algorithm still in daily use</div>
+      </div>
+
+      <h2 id="t1-div">Divisibility and the gcd</h2>
+      <p>We say d <strong>divides</strong> a, written d | a, if a = k·d for some integer k. The <strong>greatest common
+      divisor</strong> gcd(a, b) is the largest number dividing both. Two numbers are <strong>coprime</strong> when their
+      gcd is 1 — they share no prime factor. Coprimality turns out to be the single most important property in this
+      module: it decides when you can divide, modulo n.</p>
+      <p>The school method — factor both numbers and take the common primes — is hopeless for large numbers, because
+      factoring is hard. (That hardness is exactly what RSA relies on.) Euclid's method never factors anything.</p>
+
+      <h2 id="t1-euclid">Euclid's algorithm</h2>
+      <p>The key fact: any common divisor of a and b also divides a − b, and so divides a − q·b for any q. In particular
+      it divides the remainder a mod b. So</p>
+      <div class="callout exam">
+        <div class="callout-label">The whole algorithm</div>
+        gcd(a, b) = gcd(b, a mod b), and gcd(a, 0) = a.
+      </div>
+      <p>Each step replaces the pair by a smaller one, and the remainders shrink fast: every two steps at least halve
+      the larger number, so the number of steps is at most about 2 log₂ of the smaller input. Numbers with hundreds of
+      digits need only a few hundred divisions.</p>
+      <p>Geometrically, the algorithm cuts an a × b rectangle into the largest squares it can: as many b × b squares as
+      fit (that is the quotient), then the same game on the leftover strip. The side of the last square, which tiles
+      its strip exactly, is the gcd — every square before it is built from squares of that size.</p>
+
+      <h2 id="t1-bezout">Bézout and the extended algorithm</h2>
+      <p>Run Euclid while also tracking how each remainder is made from a and b. Every row of the table below satisfies
+      r = s·a + t·b; the first two rows are trivial (a = 1·a + 0·b, b = 0·a + 1·b), and each new row is the row two above
+      minus q times the row above, which preserves the equation. The last non-zero row therefore gives</p>
+      <div class="callout exam">
+        <div class="callout-label">Bézout's identity</div>
+        gcd(a, b) = s·a + t·b for some integers s, t — and the extended algorithm finds them.
+      </div>
+      <p>When gcd(a, n) = 1 this reads s·a + t·n = 1, so s·a ≡ 1 (mod n): <strong>s is the inverse of a modulo n</strong>.
+      This is how every RSA implementation computes its private key.</p>
+
+      <h3 id="t1-eutool">🛠️ Interactive: the Euclid ladder</h3>
+      <div class="tool" data-run="euclidTool">
+        <div class="tool-header">
+          <span class="tool-badge">Algorithm</span>
+          <h3>Extended Euclid, row by row</h3>
+        </div>
+        <div class="tool-desc">Any two positive whole numbers up to a billion. The squares are drawn while the two are within a factor of 60 of each other.</div>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="eu-a">a</label>
+            <input type="number" id="eu-a" value="240" style="width:130px;">
+          </div>
+          <div class="tool-field">
+            <label for="eu-b">b</label>
+            <input type="number" id="eu-b" value="46" style="width:130px;">
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="eu-output" class="tool-output"></div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-label">Things to try</div>
+        <ul>
+          <li>Consecutive Fibonacci numbers, such as 89 and 55, are the slowest inputs for their size: every quotient is 1.</li>
+          <li>Coprime inputs such as 17 and 120 end in remainder 1 — read the inverse off the s column.</li>
+          <li>Swap a and b: the algorithm spends one step putting them in order, then does the same work.</li>
+        </ul>
+      </div>
+
+      <h2 id="t1-primes">Primes and the sieve</h2>
+      <p>A <strong>prime</strong> has exactly two divisors, 1 and itself. Every integer above 1 factors into primes in exactly
+      one way (the fundamental theorem of arithmetic), and there are infinitely many primes: if p₁, …, p<sub>k</sub> were all of
+      them, then p₁·…·p<sub>k</sub> + 1 would leave remainder 1 on division by each, so its prime factors would be new.</p>
+      <p>To list every prime up to n, the <strong>sieve of Eratosthenes</strong> crosses out multiples rather than testing
+      divisors. Take the smallest number not yet crossed out — it must be prime — and cross out its multiples. Two shortcuts
+      make it fast: start crossing at p², because smaller multiples k·p (k &lt; p) were removed already by the prime factors
+      of k; and stop once p² &gt; n, because any composite ≤ n has a prime factor ≤ √n.</p>
+      <p>Primes thin out slowly: the prime number theorem says there are about n / ln n of them up to n. Among 600-digit
+      numbers, roughly one in 1,400 is prime — common enough that generating RSA primes by trying random candidates is
+      perfectly practical.</p>
+
+      <h3 id="t1-svtool">🛠️ Interactive: sieve of Eratosthenes</h3>
+      <div class="tool" data-run="sieveTool">
+        <div class="tool-header">
+          <span class="tool-badge">Algorithm</span>
+          <h3>Crossing out, one prime at a time</h3>
+        </div>
+        <div class="tool-desc">Orange: crossed out in this round. Green: confirmed prime.</div>
+        <div class="tool-controls">
+          <div class="vz-range-field">
+            <label for="sv-n">numbers up to <span class="vz-val" id="sv-n-v">120</span></label>
+            <input type="range" id="sv-n" min="20" max="400" step="10" value="120" oninput="kitRange(this)">
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="sv-output" class="tool-output"></div>
+      </div>
+    </section>

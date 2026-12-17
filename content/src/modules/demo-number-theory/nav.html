@@ -1,0 +1,70 @@
+    <div class="brand">StudyKit <span class="accent">demo</span></div>
+    <div class="brand-sub">Numbers With Secrets</div>
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Switch between light and dark theme">
+      <span class="tt-dot" aria-hidden="true"></span><span class="tt-label" id="tt-label">Light</span>
+    </button>
+    <div class="search-box" id="ns-box">
+      <span class="s-ico" aria-hidden="true">&#9906;</span>
+      <input type="search" id="ns-input" placeholder="Search these notes…" autocomplete="off"
+             spellcheck="false" aria-label="Search these notes"
+             oninput="nsInput()" onkeydown="nsKey(event)" onfocus="nsInput()">
+      <button class="s-clr" onclick="nsClear()" title="Clear search" aria-label="Clear search">&times;</button>
+    </div>
+    <div class="search-results" id="ns-results" hidden></div>
+
+    <nav>
+      <ul>
+        <li class="topic">
+          <div class="topic-label">Start here</div>
+          <a class="topic-title" href="#" onclick="showSection('start'); return false;">What this module is</a>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Topic 01</div>
+          <a class="topic-title" href="#" onclick="showSection('topic1'); return false;">Divisors and Primes</a>
+          <ul class="subsection">
+            <li><a href="#t1-div" onclick="showSection('topic1')">Divisibility and the gcd</a></li>
+            <li><a href="#t1-euclid" onclick="showSection('topic1')">Euclid's algorithm</a></li>
+            <li><a href="#t1-bezout" onclick="showSection('topic1')">Bézout and the extended algorithm</a></li>
+            <li><a href="#t1-eutool" onclick="showSection('topic1')">🛠️ The Euclid ladder</a></li>
+            <li><a href="#t1-primes" onclick="showSection('topic1')">Primes and the sieve</a></li>
+            <li><a href="#t1-svtool" onclick="showSection('topic1')">🛠️ Sieve of Eratosthenes</a></li>
+          </ul>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Topic 02</div>
+          <a class="topic-title" href="#" onclick="showSection('topic2'); return false;">Clock Arithmetic</a>
+          <ul class="subsection">
+            <li><a href="#t2-mod" onclick="showSection('topic2')">Working modulo n</a></li>
+            <li><a href="#t2-inv" onclick="showSection('topic2')">Which numbers can be divided by?</a></li>
+            <li><a href="#t2-phi" onclick="showSection('topic2')">Euler's φ</a></li>
+            <li><a href="#t2-cktool" onclick="showSection('topic2')">🛠️ The modular clock</a></li>
+          </ul>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Topic 03</div>
+          <a class="topic-title" href="#" onclick="showSection('topic3'); return false;">Powers, Fast</a>
+          <ul class="subsection">
+            <li><a href="#t3-naive" onclick="showSection('topic3')">Why naive powering fails</a></li>
+            <li><a href="#t3-sqm" onclick="showSection('topic3')">Square and multiply</a></li>
+            <li><a href="#t3-metool" onclick="showSection('topic3')">🛠️ Bit by bit</a></li>
+            <li><a href="#t3-fermat" onclick="showSection('topic3')">Fermat and Euler</a></li>
+          </ul>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Topic 04</div>
+          <a class="topic-title" href="#" onclick="showSection('topic4'); return false;">A Toy RSA</a>
+          <ul class="subsection">
+            <li><a href="#t4-idea" onclick="showSection('topic4')">Public keys</a></li>
+            <li><a href="#t4-keys" onclick="showSection('topic4')">Making a key pair</a></li>
+            <li><a href="#t4-why" onclick="showSection('topic4')">Why decryption works</a></li>
+            <li><a href="#t4-tool" onclick="showSection('topic4')">🛠️ RSA, end to end</a></li>
+            <li><a href="#t4-real" onclick="showSection('topic4')">What real RSA adds</a></li>
+          </ul>
+        </li>
+        <li class="topic">
+          <div class="topic-label">Revision</div>
+          <a class="topic-title" href="#" onclick="showSection('cram'); return false;">Cram sheet</a>
+          <a class="topic-title" href="#" onclick="showSection('practice'); return false;">Self-test</a>
+        </li>
+      </ul>
+    </nav>

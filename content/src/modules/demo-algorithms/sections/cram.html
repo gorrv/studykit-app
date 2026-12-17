@@ -1,0 +1,63 @@
+    <section id="cram" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Revision</div>
+        <h1>Cram sheet</h1>
+        <div class="topic-subtitle">the whole module on one page</div>
+      </div>
+
+      <div class="cram-grid">
+        <div class="cram-card">
+          <h3>Four sorts</h3>
+          <ul>
+            <li><span class="term">Insertion</span>: Θ(n²) worst, Θ(n) on sorted input; swaps = inversions; stable, in place.</li>
+            <li><span class="term">Selection</span>: always n(n−1)/2 comparisons, only n−1 swaps; not stable.</li>
+            <li><span class="term">Merge</span>: Θ(n log n) always; stable; needs an n-item buffer.</li>
+            <li><span class="term">Quick</span>: Θ(n log n) expected, Θ(n²) worst (sorted input with last-item pivot); in place.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Counting comparisons</h3>
+          <ul>
+            <li>Merging runs of total length m: at most m − 1 comparisons.</li>
+            <li>Lomuto partition of m items: exactly m − 1 comparisons.</li>
+            <li>Merge sort recurrence: T(n) = 2T(n/2) + n − 1 ⇒ Θ(n log n).</li>
+            <li>Lower bound: any comparison sort needs ⌈log₂ n!⌉ ≈ n log₂ n − 1.44n in the worst case.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Asymptotic notation</h3>
+          <ul>
+            <li><span class="term">O</span> upper bound, <span class="term">Ω</span> lower bound, <span class="term">Θ</span> both.</li>
+            <li>f = O(g) iff f(n) ≤ c·g(n) for all n ≥ n₀, some c, n₀.</li>
+            <li>Drop constants and lower-order terms; log bases do not matter.</li>
+            <li>1 ≺ log n ≺ √n ≺ n ≺ n log n ≺ n² ≺ 2ⁿ ≺ n!</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Doubling test</h3>
+          <ul>
+            <li>n → 2n multiplies: n by 2, n log n by a bit over 2, n² by 4, n³ by 8.</li>
+            <li>2ⁿ → 2²ⁿ: the cost is squared, not doubled.</li>
+            <li>log n only grows by 1.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Binary search</h3>
+          <ul>
+            <li>Sorted array; probe the middle; discard half.</li>
+            <li>At most ⌊log₂ n⌋ + 1 probes: 20 for a million, 30 for a billion.</li>
+            <li>Safe midpoint: lo + (hi − lo)/2.</li>
+          </ul>
+        </div>
+        <div class="cram-card">
+          <h3>Binary search trees</h3>
+          <ul>
+            <li>Left subtree &lt; node &lt; right subtree, for <em>every</em> descendant.</li>
+            <li>In-order traversal is sorted; pre-order rebuilds the tree.</li>
+            <li>Search/insert cost O(height); height between ⌈log₂(n+1)⌉ − 1 and n − 1.</li>
+            <li>Sorted insertions give a path; random ones give expected height ≈ 4.3 ln n.</li>
+            <li>AVL, red-black and B-trees guarantee O(log n) using rotations or wide nodes.</li>
+          </ul>
+        </div>
+      </div>
+    </section>

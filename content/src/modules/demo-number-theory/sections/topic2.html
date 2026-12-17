@@ -1,0 +1,72 @@
+    <section id="topic2" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Topic 02</div>
+        <h1>Clock Arithmetic</h1>
+        <div class="topic-subtitle">add, subtract and multiply freely — divide only sometimes</div>
+      </div>
+
+      <h2 id="t2-mod">Working modulo n</h2>
+      <p>Two integers are <strong>congruent modulo n</strong>, a ≡ b (mod n), when n divides a − b — when they leave the same
+      remainder on division by n. Arithmetic modulo n is arithmetic on a clock with n hours: 9 + 5 ≡ 2 (mod 12). The
+      remainders 0, 1, …, n − 1 form ℤ/n, and addition, subtraction and multiplication all respect congruence, so you may
+      reduce at every step — which keeps numbers small no matter how long the calculation.</p>
+      <div class="callout warn">
+        <div class="callout-label">The one thing that breaks</div>
+        Division. Modulo 12, 3·4 ≡ 0 even though neither factor is 0, and 2·5 ≡ 2·11 even though 5 ≢ 11. You cannot cancel
+        the 2. Integers never behave like this; clocks do, whenever the modulus has factors.
+      </div>
+
+      <h2 id="t2-inv">Which numbers can be divided by?</h2>
+      <p>Dividing by a means multiplying by an <strong>inverse</strong> a⁻¹, a number with a·a⁻¹ ≡ 1 (mod n). The rule is
+      short:</p>
+      <div class="callout exam">
+        <div class="callout-label">Invertibility</div>
+        a has an inverse modulo n exactly when gcd(a, n) = 1. Such a are called <strong>units</strong>.
+      </div>
+      <p>If gcd(a, n) = 1, Bézout gives s·a + t·n = 1, so s is the inverse. If gcd(a, n) = g &gt; 1, every multiple of a is a
+      multiple of g modulo n, and 1 is not. The clock makes this visible: multiplying every hour by a unit permutes the
+      hours (nothing collides, so the map can be undone); multiplying by a non-unit sends two hours to the same place and
+      misses others entirely.</p>
+      <p>When n is prime, every non-zero remainder is a unit — ℤ/p is a <strong>field</strong>, where division works just as
+      with fractions. That is why so much cryptography happens modulo a prime.</p>
+
+      <h2 id="t2-phi">Euler's φ</h2>
+      <p>The number of units modulo n is written φ(n). For a prime, φ(p) = p − 1. For a prime power, φ(p<sup>k</sup>) =
+      p<sup>k</sup> − p<sup>k−1</sup> (remove the multiples of p). And for coprime m, n, φ(mn) = φ(m)·φ(n) — in particular, for
+      two distinct primes, <strong>φ(pq) = (p − 1)(q − 1)</strong>, the number RSA is built around. Computing φ(n) from n
+      alone seems to require factoring n.</p>
+      <p>The units are closed under multiplication, so the powers a, a², a³, … of a unit stay among them and must eventually
+      repeat; the first k with a<sup>k</sup> ≡ 1 is the <strong>order</strong> of a, and it always divides φ(n). A unit whose
+      order is the full φ(n) is a <strong>generator</strong>: its powers visit every unit.</p>
+
+      <h3 id="t2-cktool">🛠️ Interactive: the modular clock</h3>
+      <p>Each hour x gets an arrow to where the chosen map sends it. With <em>x ↦ a·x</em>, units are blue and non-units grey.
+      With <em>powers of a</em>, the path a → a² → a³ → … is traced in orange.</p>
+      <div class="tool" data-run="clockTool">
+        <div class="tool-header">
+          <span class="tool-badge">Diagram</span>
+          <h3>ℤ/n as a clock face</h3>
+        </div>
+        <div class="tool-desc">a is reduced modulo n. Try n = 12 with a = 5 and a = 6; then n = 13 (a prime) with any a.</div>
+        <div class="tool-controls">
+          <div class="vz-range-field">
+            <label for="ck-n">modulus n = <span class="vz-val" id="ck-n-v">12</span></label>
+            <input type="range" id="ck-n" min="2" max="36" value="12" oninput="kitRange(this)">
+          </div>
+          <div class="vz-range-field">
+            <label for="ck-a">a = <span class="vz-val" id="ck-a-v">5</span></label>
+            <input type="range" id="ck-a" min="0" max="35" value="5" oninput="kitRange(this)">
+          </div>
+          <div class="tool-field">
+            <label for="ck-op">map</label>
+            <select id="ck-op">
+              <option value="mul">x ↦ a·x</option>
+              <option value="add">x ↦ x + a</option>
+              <option value="pow">powers of a</option>
+            </select>
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="ck-output" class="tool-output"></div>
+      </div>
+    </section>

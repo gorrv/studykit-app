@@ -1,0 +1,54 @@
+    <section id="start" class="topic-section active">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Demo module</div>
+        <h1>Algorithms in Motion</h1>
+        <div class="topic-subtitle">sorting, growth rates and search trees — read it, then push the buttons</div>
+      </div>
+
+      <p>This is a demonstration module for StudyKit: three short topics on the algorithms almost every
+      programmer meets first, written so that every claim on the page can be checked by running something.
+      The notes explain an idea; directly underneath, a tool lets you watch it happen on input you choose.
+      Nothing here is a recording — every frame, count and chart is computed live in the page.</p>
+
+      <div class="sk-hero">
+        <div class="concept-card">
+          <h3>Sorting by comparison</h3>
+          <p>Insertion, selection, merge and quicksort, stepped through one comparison at a time, then raced
+          against each other at sizes up to 512.</p>
+          <a class="try-link" href="#" onclick="showSection('topic1'); return false;">Open topic 1 →</a>
+        </div>
+        <div class="concept-card">
+          <h3>How fast is fast?</h3>
+          <p>Big-O as a picture: growth curves you can rescale, constant factors you can drag, and the
+          crossover point where the better algorithm starts winning.</p>
+          <a class="try-link" href="#" onclick="showSection('topic2'); return false;">Open topic 2 →</a>
+        </div>
+        <div class="concept-card">
+          <h3>Binary search trees</h3>
+          <p>Grow a tree one insertion at a time, see why sorted input wrecks it, and measure how tall
+          random trees really are.</p>
+          <a class="try-link" href="#" onclick="showSection('topic3'); return false;">Open topic 3 →</a>
+        </div>
+      </div>
+
+      <h2 id="st-how">How to use a tool</h2>
+      <p>Every tool is live: edit a field and it re-runs about a third of a second after you stop typing.
+      Tools that show an algorithm step by step have a transport bar — <strong>⏮ ◀ ▶ ⏭</strong>, a play
+      button and a scrubber. The <em>ahead</em> switch decides how much of the future you can see: dimmed,
+      hidden (good for predicting the next step yourself), or all of it. <strong>↺ Reset tool</strong>
+      puts a tool back exactly how it started.</p>
+
+      <div class="callout tip">
+        <div class="callout-label">A good way in</div>
+        Open topic 1, choose <strong>Insertion sort</strong>, press ▶ once at a time, and say out loud what you
+        expect to happen before each press. Then switch to <strong>Merge sort</strong> on the same input and
+        compare the comparison counts. When the self-test asks you a question, it is marked by the very same
+        code that drew the bars.
+      </div>
+
+      <div class="callout">
+        <div class="callout-label">Keyboard</div>
+        <strong>/</strong> or <strong>Ctrl/⌘ K</strong> searches every topic at once. The theme toggle in the sidebar
+        switches between light and dark, and the choice follows you to the other demo modules.
+      </div>
+    </section>

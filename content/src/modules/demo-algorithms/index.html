@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(function(){
+  var t = null;
+  try { t = localStorage.getItem('studykit-theme'); } catch (e) {}
+  if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+  document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+})();
+</script>
+<title>Algorithms in Motion — StudyKit demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+<!--@include @/styles/theme.css-->
+<!--@include @/styles/chrome.css-->
+<!--@include @/styles/viz.css-->
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside>
+<!--@include nav.html--></aside>
+
+  <main>
+    <!--@include sections/start.html-->
+    <!--@include sections/topic1.html-->
+    <!--@include sections/topic2.html-->
+    <!--@include sections/topic3.html-->
+    <!--@include sections/cram.html-->
+    <!--@include sections/practice.html-->
+  </main>
+</div>
+
+<script>
+  <!--@include @/engine/helpers.js-->
+  <!--@include @/engine/theme.js-->
+  <!--@include @/engine/nav.js-->
+  <!--@include @/engine/ix.js-->
+  <!--@include @/engine/tools.js-->
+  <!--@include @/engine/quiz.js-->
+  <!--@include @/engine/search.js-->
+  <!--@include @/engine/kit.js-->
+  <!--@include @/engine/plot.js-->
+  <!--@include js/sort.js-->
+  <!--@include js/growth.js-->
+  <!--@include js/bst.js-->
+  <!--@include js/algo-ui.js-->
+  <!--@include js/questions.js-->
+  <!--@include @/engine/boot.js--></script>
+
+</body>
+</html>

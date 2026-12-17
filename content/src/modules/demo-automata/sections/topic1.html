@@ -1,0 +1,102 @@
+    <section id="topic1" class="topic-section">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Topic 01</div>
+        <h1>From Expression to Machine</h1>
+        <div class="topic-subtitle">regular expressions describe; automata decide</div>
+      </div>
+
+      <h2 id="t1-lang">Words and languages</h2>
+      <p>Fix a finite <strong>alphabet</strong> Σ of symbols, say {a, b}. A <strong>word</strong> is a finite
+      sequence of symbols, including the empty word ε. A <strong>language</strong> is any set of words — finite or
+      infinite. "All words ending in abb" is a language; so is "all words with as many a's as b's". The question
+      of this module is which languages a machine with a fixed, finite memory can recognise, and how to build
+      that machine from a description.</p>
+
+      <h2 id="t1-regex">Regular expressions</h2>
+      <p>A regular expression is a recipe built from three operations on languages:</p>
+      <ul>
+        <li><strong>Union</strong> r|s — words in either language.</li>
+        <li><strong>Concatenation</strong> rs — a word from r followed by a word from s.</li>
+        <li><strong>Kleene star</strong> r* — any number of words from r, one after another, including none.</li>
+      </ul>
+      <p>Starting from single symbols, ε and ∅, these three are enough. The extras <code>r+</code> (= rr*) and
+      <code>r?</code> (= r|ε) are conveniences. The languages you can describe this way are called the
+      <strong>regular languages</strong>.</p>
+
+      <div class="callout warn">
+        <div class="callout-label">Easy to misread</div>
+        <code>(a|b)*</code> is every word over {a, b}, not "all a's or all b's" — that would be <code>a*|b*</code>.
+        The star picks afresh on every repetition.
+      </div>
+
+      <h2 id="t1-nfa">Nondeterministic automata</h2>
+      <p>A <strong>nondeterministic finite automaton</strong> (NFA) is a set of states joined by labelled arrows.
+      One state is the start; some are accepting. Reading a symbol, the machine may follow <em>any</em> arrow with
+      that label — there may be several, or none — and it may also take <strong>ε-arrows</strong> at any time
+      without reading anything. A word is accepted if <em>some</em> way of choosing arrows ends in an accepting
+      state after the whole word is read.</p>
+      <p>That sounds like it needs guessing, but it can be simulated directly: keep track of the <strong>set of
+      every state the machine could be in</strong>. Start with the ε-closure of the start state (everything reachable
+      by ε-arrows alone). For each symbol, follow its arrows out of every state in the set, then take the
+      ε-closure again. Accept if the final set contains an accepting state.</p>
+
+      <h2 id="t1-thompson">Thompson's construction</h2>
+      <p>Thompson's construction turns any regular expression into an NFA by structural recursion. Every piece
+      becomes a fragment with exactly one entry state and one exit state, and fragments are combined with
+      ε-arrows only:</p>
+      <table>
+        <tr><th>Expression</th><th>Fragment</th><th>States</th></tr>
+        <tr><td><code>a</code></td><td>entry —a→ exit</td><td>2</td></tr>
+        <tr><td><code>rs</code></td><td>r's exit —ε→ s's entry</td><td>|r| + |s|</td></tr>
+        <tr><td><code>r|s</code></td><td>new entry —ε→ both entries; both exits —ε→ new exit</td><td>|r| + |s| + 2</td></tr>
+        <tr><td><code>r*</code></td><td>new entry —ε→ r and —ε→ new exit; r's exit —ε→ back to r's entry and —ε→ new exit</td><td>|r| + 2</td></tr>
+      </table>
+      <p>The result has at most twice as many states as the expression has symbols and operators, every state
+      has at most two outgoing arrows, and it is built in linear time. It is deliberately not clever: there is
+      no merging and no optimisation, which is exactly what makes it easy to prove correct.</p>
+
+      <h3 id="t1-tool">🛠️ Interactive: build and run an NFA</h3>
+      <p>Type an expression and a word. The diagram is the Thompson NFA, laid out left to right by distance
+      from the start; dashed arrows are ε-moves. Step through the word and the highlighted states are the
+      simulation's current set.</p>
+
+      <div class="tool" data-run="thompsonTool">
+        <div class="tool-header">
+          <span class="tool-badge">Construction</span>
+          <h3>Thompson NFA, simulated</h3>
+        </div>
+        <div class="tool-desc">Expressions over letters and digits. Leave the word empty or type ε for the empty word.</div>
+        <div class="tool-controls">
+          <div class="tool-field">
+            <label for="th-preset">examples</label>
+            <select id="th-preset" onchange="auPreset(this, 'th-re')">
+              <option value="">— choose —</option>
+              <option value="(a|b)*abb§babb">ends in abb</option>
+              <option value="ab|ba§ba">ab or ba</option>
+              <option value="a*b*§aabb">a's then b's</option>
+              <option value="(ab)+§abab">one or more ab</option>
+              <option value="(a|ε)b?§a">optional parts</option>
+            </select>
+          </div>
+          <div class="tool-field" style="flex:1; min-width:180px;">
+            <label for="th-re">expression</label>
+            <input type="text" id="th-re" value="(a|b)*abb" style="width:100%;">
+          </div>
+          <div class="tool-field">
+            <label for="th-word">word</label>
+            <input type="text" id="th-word" data-word value="babb" style="width:130px;">
+          </div>
+        </div>
+        <div class="tool-reset"><button class="tool-btn ghost" onclick="toolReset(this)" title="Restore this tool to how it started">↺ Reset tool</button></div>
+        <div id="th-output" class="tool-output"></div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-label">Things to notice</div>
+        <ul>
+          <li>On <code>(a|b)*abb</code> the active set never becomes empty: the loop at the front can always absorb another symbol, so the machine keeps every option open until the end.</li>
+          <li>Try <code>ab|ba</code> with the word <code>bb</code>: after the second symbol the set is empty, and nothing can revive it.</li>
+          <li>Compare the "states" count with the formula above — it is always exact.</li>
+        </ul>
+      </div>
+    </section>

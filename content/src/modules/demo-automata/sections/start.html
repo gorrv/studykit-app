@@ -1,0 +1,52 @@
+    <section id="start" class="topic-section active">
+      <div class="topic-header">
+        <div class="topic-eyebrow">Demo module</div>
+        <h1>Regular Languages, Machine by Machine</h1>
+        <div class="topic-subtitle">type a regular expression and watch it become an automaton</div>
+      </div>
+
+      <p>Every time you use a regular expression — in a text editor, a log filter, a lexer — something turns
+      that pattern into a machine and runs it. This demo module walks the whole pipeline, and every stage is a
+      tool you can feed your own expressions:</p>
+
+      <div class="sk-hero">
+        <div class="concept-card">
+          <h3>Expression → NFA</h3>
+          <p>Thompson's construction builds a nondeterministic machine piece by piece. Run it on a word and
+          watch a whole <em>set</em> of states light up at once.</p>
+          <a class="try-link" href="#" onclick="showSection('topic1'); return false;">Open topic 1 →</a>
+        </div>
+        <div class="concept-card">
+          <h3>NFA → DFA → minimal DFA</h3>
+          <p>The subset construction removes the guessing, step by step. Partition refinement then shrinks the
+          result to the unique smallest machine.</p>
+          <a class="try-link" href="#" onclick="showSection('topic2'); return false;">Open topic 2 →</a>
+        </div>
+        <div class="concept-card">
+          <h3>No machine at all</h3>
+          <p>Brzozowski derivatives match a word by rewriting the expression one symbol at a time — the idea
+          behind several modern regex engines.</p>
+          <a class="try-link" href="#" onclick="showSection('topic4'); return false;">Open topic 4 →</a>
+        </div>
+      </div>
+
+      <h2 id="st-syntax">The syntax used throughout</h2>
+      <table>
+        <tr><th>Write</th><th>Means</th><th>Example</th></tr>
+        <tr><td><code>a</code> … <code>z</code>, <code>0</code> … <code>9</code></td><td>that single symbol</td><td><code>b</code> matches only "b"</td></tr>
+        <tr><td><code>rs</code></td><td>r followed by s</td><td><code>ab</code> matches "ab"</td></tr>
+        <tr><td><code>r|s</code></td><td>r or s</td><td><code>a|bc</code> matches "a" and "bc"</td></tr>
+        <tr><td><code>r*</code></td><td>zero or more r's</td><td><code>(ab)*</code> matches "", "ab", "abab", …</td></tr>
+        <tr><td><code>r+</code>, <code>r?</code></td><td>one or more; zero or one</td><td><code>a+b?</code> matches "a", "aab", …</td></tr>
+        <tr><td><code>ε</code>, <code>∅</code></td><td>the empty word; the empty language</td><td><code>(a|ε)b</code> matches "ab" and "b"</td></tr>
+      </table>
+      <p>Postfix operators bind tightest, then concatenation, then <code>|</code>. So <code>ab*|c</code> means
+      <code>(a(b*))|c</code>. Words are typed plainly; type <code>ε</code> for the empty word.</p>
+
+      <div class="callout tip">
+        <div class="callout-label">A good way in</div>
+        Put <code>(a|b)*abb</code> — words ending in abb — into the topic 1 tool and step through the word
+        <code>babb</code>. Then give the same expression to the subset construction in topic 2, and compare the
+        size of the NFA with the size of the minimal DFA in topic 3.
+      </div>
+    </section>

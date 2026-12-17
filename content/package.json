@@ -1,0 +1,10 @@
+{
+  "name": "studykit-demo-content",
+  "private": true,
+  "description": "Original demo modules for StudyKit App, built to self-contained HTML.",
+  "type": "commonjs",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node build.js && node tests/run.js"
+  }
+}
