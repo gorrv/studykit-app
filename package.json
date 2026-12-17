@@ -1,7 +1,7 @@
 {
   "name": "studykit-app",
   "version": "0.1.0",
-  "description": "",
+  "description": "Keyboard-first study app: spaced repetition, timed exams and search over interactive HTML modules (Tauri v2 + TypeScript)",
   "scripts": {
     "sync": "node scripts/sync-modules.mjs",
     "dev": "vite",
@@ -12,8 +12,8 @@
     "fixtures": "node scripts/gen-fixtures.mjs",
     "check": "tsc --noEmit && vitest run"
   },
-  "author": "",
-  "license": "ISC",
+  "author": "Gor",
+  "license": "MIT",
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
     "jsdom": "^24.1.3",

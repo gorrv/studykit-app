@@ -8,7 +8,10 @@ import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 const ROOT = path.resolve(__dirname, '..');
-const MOD = 'cryptography';
+// The module under test: the first synced module with quiz generators and a practice tab.
+let MOD = '';
+let T1 = '';     // a topic section with a text-input tool
+let T2 = '';     // another topic section (for goto)
 const TAG = '<script src="../bridge.js"></script>';
 
 type Msg = Record<string, any>;
@@ -39,7 +42,11 @@ let instrumented = '';
 
 beforeAll(async () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'sk-bridge-'));
-  execFileSync(process.execPath, [path.join(ROOT, 'scripts/sync-modules.mjs'), '--out', out, '--quiet', MOD]);
+  execFileSync(process.execPath, [path.join(ROOT, 'scripts/sync-modules.mjs'), '--out', out, '--quiet']);
+  const catalog = JSON.parse(fs.readFileSync(path.join(out, 'catalog.json'), 'utf8'));
+  const mod = catalog.modules.find((m: any) => m.quizTopics.length > 0 && m.sections.some((s: any) => s.id === 'practice'));
+  expect(mod).toBeTruthy();
+  MOD = mod.id;
   const html = fs.readFileSync(path.join(out, 'modules', MOD + '.html'), 'utf8');
   expect(html.includes(TAG)).toBe(true);
   // Inline the real bridge where the tag points, so no resource loading is needed.
@@ -49,7 +56,11 @@ beforeAll(async () => {
   dom = load(instrumented, fakeParent);
   win = dom.window;
   await sleep(100);
-}, 60_000);
+  const topics = mod.sections.filter((s: any) => s.kind === 'topic').map((s: any) => s.id);
+  const field = (id: string) => win.document.querySelector(`#${id} .tool[data-run] input[type="text"], #${id} .tool[data-run] textarea`);
+  T1 = topics.find((id: string) => field(id)) || topics[0];
+  T2 = topics.find((id: string) => id !== T1) || T1;
+}, 120_000);
 
 afterAll(() => { try { win.close(); } catch { /* ignore */ } });
 
@@ -63,8 +74,8 @@ describe('bridge.js in a real module', () => {
   });
 
   it('posts section when showSection runs', () => {
-    win.showSection('topic1');
-    expect(last('section')).toMatchObject({ source: 'studykit', module: MOD, section: 'topic1' });
+    win.showSection(T1);
+    expect(last('section')).toMatchObject({ source: 'studykit', module: MOD, section: T1 });
   });
 
   it('reports a practice-tab answer with the right ok, keeping the original behaviour', () => {
@@ -151,9 +162,9 @@ describe('bridge.js in a real module', () => {
   });
 
   it('goto opens the section', () => {
-    send({ type: 'goto', section: 'topic2', anchor: 'nope' });
-    expect(win.eval('NAV.current')).toBe('topic2');
-    expect(last('section')!.section).toBe('topic2');
+    send({ type: 'goto', section: T2, anchor: 'nope' });
+    expect(win.eval('NAV.current')).toBe(T2);
+    expect(last('section')!.section).toBe(T2);
   });
 
   it('ignores foreign messages and junk without throwing', () => {
@@ -167,7 +178,7 @@ describe('bridge.js in a real module', () => {
   });
 
   it('reports a tool once, debounced, after input', async () => {
-    const field = win.document.querySelector('#topic1 .tool[data-run] input[type="text"], #topic1 .tool[data-run] textarea');
+    const field = win.document.querySelector(`#${T1} .tool[data-run] input[type="text"], #${T1} .tool[data-run] textarea`);
     expect(field).toBeTruthy();
     const name = field.closest('.tool').getAttribute('data-run');
     const n = sent.filter(m => m.type === 'tool').length;

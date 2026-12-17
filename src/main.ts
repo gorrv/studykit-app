@@ -3,6 +3,7 @@ import type { Catalog } from './core';
 import { loadState } from './core';
 import { App } from './ui/app';
 import { esc } from './ui/dom';
+import { mountDemoBanner } from './ui/demo-banner';
 
 declare global { interface Window { studykit?: App } }
 
@@ -18,6 +19,7 @@ export async function boot(root: HTMLElement): Promise<App> {
   const [state, catalog] = await Promise.all([loadState(), fetchCatalog()]);
   const app = new App({ root, catalog, state });
   app.start();
+  mountDemoBanner(document.body, catalog);
   // Build the search index off the critical path (it is also built lazily on the first search).
   const warm = () => { try { app.searchIndex(); } catch (e) { console.warn('[search] index failed', e); } };
   const ric = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;

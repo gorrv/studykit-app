@@ -7,10 +7,14 @@
  *   node scripts/sync-modules.mjs --out /tmp/x       write into another "public" dir
  *   node scripts/sync-modules.mjs cryptography       only modules whose id contains a filter
  *   node scripts/sync-modules.mjs --quiet
+ *   node scripts/sync-modules.mjs --demo             force the bundled demo content (./content)
  *
- * The studykit repo is found via $STUDYKIT_DIR, ../studykit, ../../../Projects/studykit,
- * or the sandbox path. If its dist/ is missing, `node build.js` is run there (read-only
- * otherwise: nothing in that repo is edited).
+ * Content sources, first match wins (catalog.json records which one as `source`):
+ *   1. $STUDYKIT_DIR              any directory in the module format          → 'custom'
+ *   2. ../studykit                the owner's own (private) modules, if present → 'private'
+ *   3. ./content                  the bundled, original demo modules           → 'demo'
+ * A source is a directory with build.js and/or dist/modules/*.html. If its dist/ is missing,
+ * `node build.js` is run there (otherwise read-only: nothing in that directory is edited).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,27 +31,37 @@ const MIN_CHUNK = 20;
 const argv = process.argv.slice(2);
 let outDir = path.join(APP_ROOT, 'public');
 let quiet = false;
+let forceDemo = false;
 const filters = [];
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--out') outDir = path.resolve(argv[++i]);
   else if (a === '--quiet') quiet = true;
+  else if (a === '--demo') forceDemo = true;
   else if (!a.startsWith('-')) filters.push(a);
 }
 const log = (...m) => { if (!quiet) console.log(...m); };
 
 /* ---------------------------------------------------------------- locate */
-function findStudykit() {
-  const cands = [
-    process.env.STUDYKIT_DIR,
-    path.resolve(APP_ROOT, '../studykit'),
-    path.resolve(APP_ROOT, '../../../Projects/studykit'),
-    '/sessions/zen-stoic-pasteur/mnt/studykit',
-  ].filter(Boolean);
-  for (const c of cands) {
-    if (fs.existsSync(path.join(c, 'build.js')) || fs.existsSync(path.join(c, 'dist', 'modules'))) return c;
+const DEMO_DIR = path.join(APP_ROOT, 'content');
+const isSource = d => !!d && (fs.existsSync(path.join(d, 'build.js')) || fs.existsSync(path.join(d, 'dist', 'modules')));
+
+/** Resolve the content directory: { dir, source: 'custom' | 'private' | 'demo' }. */
+export function findSource({ demo = false, env = process.env } = {}) {
+  const tried = [];
+  if (!demo) {
+    if (env.STUDYKIT_DIR) {
+      const d = path.resolve(env.STUDYKIT_DIR);
+      if (isSource(d)) return { dir: d, source: 'custom' };
+      throw new Error('STUDYKIT_DIR=' + d + ' has neither build.js nor dist/modules');
+    }
+    const priv = path.resolve(APP_ROOT, '../studykit');
+    tried.push(priv);
+    if (isSource(priv)) return { dir: priv, source: 'private' };
   }
-  throw new Error('studykit repo not found; set STUDYKIT_DIR. Tried:\n  ' + cands.join('\n  '));
+  tried.push(DEMO_DIR);
+  if (isSource(DEMO_DIR)) return { dir: DEMO_DIR, source: 'demo' };
+  throw new Error('no module content found; set STUDYKIT_DIR. Tried:\n  ' + tried.join('\n  '));
 }
 
 /* ---------------------------------------------------------------- helpers */
@@ -224,11 +238,12 @@ function extractQuiz(html) {
 /* ---------------------------------------------------------------- main */
 function main() {
   const t0 = Date.now();
-  const sk = findStudykit();
+  const { dir: sk, source } = findSource({ demo: forceDemo });
+  log(`content source: ${source} (${sk})`);
   const dist = path.join(sk, 'dist', 'modules');
   if (!fs.existsSync(dist) || !fs.readdirSync(dist).some(f => f.endsWith('.html'))) {
     log('dist/modules missing in ' + sk + ' — running node build.js there');
-    execFileSync(process.execPath, ['build.js'], { cwd: sk, stdio: quiet ? 'ignore' : 'inherit' });
+    execFileSync(process.execPath, [path.join(sk, 'build.js')], { cwd: sk, stdio: quiet ? 'ignore' : 'inherit' });
   }
   const years = readYears(sk);
   let files = fs.readdirSync(dist).filter(f => f.endsWith('.html')).sort();
@@ -259,9 +274,9 @@ function main() {
   const bridgeDst = path.join(outDir, 'bridge.js');
   if (path.resolve(bridgeSrc) !== path.resolve(bridgeDst) && fs.existsSync(bridgeSrc)) fs.copyFileSync(bridgeSrc, bridgeDst);
 
-  const catalog = { generatedAt: new Date().toISOString(), modules };
+  const catalog = { generatedAt: new Date().toISOString(), source, modules };
   fs.writeFileSync(path.join(outDir, 'catalog.json'), JSON.stringify(catalog));
-  log(`synced ${modules.length} modules from ${sk} → ${outDir} in ${Date.now() - t0} ms`);
+  log(`synced ${modules.length} ${source} modules from ${sk} → ${outDir} in ${Date.now() - t0} ms`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

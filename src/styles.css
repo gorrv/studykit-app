@@ -829,3 +829,20 @@ mark { background: color-mix(in srgb, var(--warn) 30%, transparent); color: inhe
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
+
+/* ------------------------------------------------------------------ demo badge (browser build, demo content) */
+.demo-banner {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 60;
+  display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px);
+  padding: 7px 8px 7px 14px; border-radius: 999px; font-size: var(--fs-s); color: var(--text-2);
+  background: var(--surface-2); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.demo-banner strong { color: var(--text); font-weight: 600; }
+.demo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); flex: none; }
+.demo-close {
+  border: 0; background: transparent; color: var(--muted); font-size: 16px; line-height: 1;
+  width: 24px; height: 24px; border-radius: 50%; cursor: pointer; flex: none;
+}
+.demo-close:hover { background: var(--surface-3); color: var(--text); }
+.demo-close:focus-visible { outline: none; box-shadow: var(--focus); }
+@media print { .demo-banner { display: none; } }

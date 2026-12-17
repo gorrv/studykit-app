@@ -1,62 +1,144 @@
-# StudyKit App
+# StudyKit
 
-A desktop app around the StudyKit revision modules: the eight modules (notes, interactive tools, self-tests)
-plus progress tracking, spaced repetition, timed exams, global search, notes and a split-screen workspace.
-Built with **Tauri v2** (Rust) and a TypeScript/Vite front end. It also runs in an ordinary browser.
+**A keyboard-first desktop study app that turns self-contained HTML revision modules into a full study
+environment: spaced repetition, timed exams, global search and progress tracking. Built with Tauri v2 (Rust)
+and TypeScript.**
 
-## Quick start
+[![CI](https://github.com/gorrv/studykit-app/actions/workflows/ci.yml/badge.svg)](https://github.com/gorrv/studykit-app/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/demo-GitHub%20Pages-7c8cff)](https://gorrv.github.io/studykit-app/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-```bash
-# 1. the StudyKit repo must sit next to this one (or set STUDYKIT_DIR)
-#    ~/Projects/studykit        ← existing modules
-#    ~/Projects/studykit-app    ← this repo
-npm install
-npm run sync          # copies + instruments the modules, writes public/catalog.json
+**[Live demo](https://gorrv.github.io/studykit-app/)** (runs in the browser with sample content) ·
+**[Download for macOS](https://github.com/gorrv/studykit-app/releases/latest)** (.dmg)
 
-# 2a. in the browser
-npm run dev           # http://localhost:5173
+The demo ships three original sample modules: algorithms, automata, and number theory. The app works with
+any modules in the same format (see [Bring your own content](#bring-your-own-content)).
 
-# 2b. as a desktop app (needs Rust: https://rustup.rs, and on macOS the Xcode command-line tools)
-npm run tauri dev
-npm run tauri build   # → target/release/bundle/ (.app / .dmg)
+## Screenshots
+
+| | |
+|---|---|
+| ![Home dashboard](docs/screenshots/home.png) | ![A module in the library](docs/screenshots/library.png) |
+| **Home**: streak, daily goal, reviews due, activity heatmap | **Library**: a module with the app's sidebar and notes |
+| ![Spaced-repetition review](docs/screenshots/review.png) | ![Timed exam](docs/screenshots/exam.png) |
+| **Review**: SM-2 spaced repetition over generated questions | **Exam**: timed paper, navigator, marking |
+| ![Command palette](docs/screenshots/palette.png) | ![Statistics](docs/screenshots/stats.png) |
+| **⌘K palette**: search every module, run any action | **Statistics**: accuracy, study-time heatmap, card maturity |
+
+## Features
+
+- **Spaced repetition (SM-2).** Every quiz topic in every module becomes a review card. Questions are *generated
+  live* by the module's own engine, so you never see the same question twice and every answer is checked by the
+  code that wrote it.
+- **Timed exams.** You pick the modules, the length and the time limit. The paper has a question navigator and
+  flags, submits itself when time runs out, and is marked with explanations, a per-topic breakdown and a history.
+- **Global search and command palette.** ⌘K / Ctrl+K searches sections, tools and body text across all modules
+  through an inverted index with prefix matching and field-weighted ranking. The same palette runs actions too.
+- **Progress tracking.** Streaks, a daily goal, a 12-week activity heatmap, weak topics, accuracy over time, an
+  hour × weekday heatmap and SRS card maturity.
+- **Focus timer.** A Pomodoro timer that keeps running across navigation and summarises what you answered.
+- **Workspace and notes.** Two modules side by side with a draggable divider, plus markdown notes for each section.
+- **Keyboard-first.** `g h/l/r/f/e/a` go to each view, `⌘K` or `/` opens search, `?` shows help. A short
+  first-run tour explains the core loop.
+- **Runs everywhere.** It runs as a native macOS app through Tauri, or as a plain web app. Every Tauri call has
+  a browser fallback (state goes to `localStorage`).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Content["Content (HTML modules)"]
+    D["./content (bundled demo)"]
+    P["../studykit (private)"]
+    C["$STUDYKIT_DIR (yours)"]
+  end
+  S["scripts/sync-modules.mjs<br/>copy · inject bridge · extract"]
+  Content --> S
+  S --> CAT["public/catalog.json<br/>sections · tools · quiz topics · search chunks"]
+  S --> MOD["public/modules/*.html<br/>+ bridge.js"]
+  CAT --> CORE["src/core (TypeScript)<br/>SRS · exams · search · stats · storage"]
+  MOD <-- "postMessage protocol" --> UI["src/ui<br/>views · palette · router"]
+  CORE --> UI
+  UI -- "Tauri commands" --> RUST["Rust<br/>src-tauri shell + crates/studykit-core<br/>SRS · number theory · regex derivatives"]
 ```
 
-`npm run check` runs the type-checker and all 159 tests. `cargo test -p studykit-core` runs the Rust tests,
-including parity tests against fixtures generated from the original JavaScript engines (`npm run fixtures`).
+- **Sync** (`scripts/sync-modules.mjs`) copies each module and injects `public/bridge.js`. It also extracts a
+  catalog by parsing the DOM with jsdom: sections, interactive tools, search chunks, and quiz topics, which it
+  reads by running the module's own scripts in jsdom.
+- **Bridge** (`public/bridge.js`) runs inside each module iframe. It reports navigation and quiz answers to the
+  app, and generates and marks exam questions *inside* the module, so answers never leave the page that can
+  check them.
+- **Core** (`src/core`) holds the pure, DOM-free TypeScript logic, all unit-tested: SM-2 scheduling, exam
+  planning and scoring, the search index, statistics, focus sessions, and versioned state (older saved files still load).
+- **UI** (`src/ui`) is plain TypeScript and DOM with no framework: a hash router, ten views, the command palette,
+  SVG charts and the tour.
+- **Rust** (`crates/studykit-core`, `src-tauri`) is a std-only core library (the same SM-2 scheduler, number
+  theory, and a Brzozowski-derivative regex matcher) exposed to the UI as Tauri commands, and it saves state
+  atomically to the app data directory.
 
-## What's in it
+The full contracts are in [ARCHITECTURE.md](ARCHITECTURE.md). Design rationale is in [docs/DESIGN.md](docs/DESIGN.md),
+and the Rust side in [RUST.md](RUST.md).
 
-| Where | What |
-|---|---|
-| Home | streak, today's progress against your daily goal, reviews due, weak topics, per-module progress, 12-week activity heatmap, recent mistakes |
-| Library | every module (`g l`), with the app's own topic list (visited ticks, pins) and a notes drawer per section (markdown) |
-| Review | spaced repetition (SM-2) over every quiz topic in every module; questions are generated live by the modules themselves; combo counter for runs of right answers |
-| Focus | a Pomodoro timer (`g f`, default 25/5 min) that keeps running while you study anywhere, with a live pill in the nav rail and a summary of what you answered |
-| Statistics | accuracy over time, a per-module breakdown, an hour × weekday heatmap, SRS card maturity (new / learning / young / mature) and focus totals (`g a`) |
-| Exam | pick modules, length and time; timed paper with a question navigator and flags; auto-submits; marking with explanations, per-topic chart, history |
-| Search & commands | ⌘K / Ctrl+K anywhere — sections, tools and text across all modules, plus actions (start review, start focus, new exam, toggle theme, open / review a module, the tour) |
-| Workspace | two modules side by side with a draggable divider |
-| Notes, Settings | all your notes in one place; theme, daily goal, exam length, export / import / reset |
+## Tech stack
 
-Shortcuts: `g h` home, `g l` library, `g r` review, `g f` focus, `g e` exam, `g a` statistics, `⌘K` or `/` search, `?` help.
+TypeScript (strict) · Vite · Vitest + jsdom · Tauri v2 · Rust 2021 (std-only core) · GitHub Actions ·
+GitHub Pages. There is no UI framework: the views are plain DOM, about 4,900 lines of TypeScript in `src/`.
 
-A short welcome tour runs on first launch (replay it from Settings or the palette). Reaching the daily goal and
-streak milestones gets a small celebration. Design notes and the research behind them: [docs/DESIGN.md](docs/DESIGN.md).
+## Testing
 
-Your progress is saved in `~/Library/Application Support/dev.studykit.desktop/state.json` (desktop) or the
-browser's local storage (browser). Export it from Settings to back it up.
+- **162 front-end tests** (Vitest + jsdom) across 22 files. They cover the core logic, every view, the
+  palette, the tour, the sync script, and the bridge loaded into a *real* module page (exam generation,
+  marking, theme, navigation, debounced tool reports).
+- **Rust tests.** Unit tests for each core module plus **parity tests**: `scripts/gen-fixtures.mjs` runs the
+  original JavaScript engines and writes JSON fixtures, and `cargo test` checks the Rust port against them.
+  That covers about 17,000 number-theory cases (gcd, modular power and inverse, φ, order, CRT, primality),
+  about 5,700 regex-matching cases, and the SM-2 schedule step by step.
+- **CI** (GitHub Actions) runs type-checking, all tests and a production build on every push. It also runs
+  the Rust tests, deploys the browser build to GitHub Pages from `main`, and on `v*` tags builds the macOS
+  `.dmg` and attaches it to a GitHub Release.
 
-## How it fits together
+## Run it locally
 
-See [ARCHITECTURE.md](ARCHITECTURE.md). In short: `scripts/sync-modules.mjs` copies each module and injects
-`public/bridge.js`, which reports quiz answers and navigation to the app and lets the app generate and mark
-exam questions inside the module (so every question stays checked by the module's own engine).
-`src/core` is the tested logic; `src/ui` the interface; `crates/studykit-core` the Rust library (spaced
-repetition, number theory, regular-expression derivatives) exposed to the UI through Tauri commands.
+```bash
+npm install
+npm run sync          # copy + instrument the modules, write public/catalog.json
+npm run dev           # browser: http://localhost:5173
 
-## Status
+# desktop (needs Rust: https://rustup.rs, and on macOS the Xcode command-line tools)
+npm run tauri dev
+npm run tauri build   # → target/release/bundle/ (.app / .dmg)
 
-- Front end and logic: type-checked, 159 tests passing, smoke-tested against the real modules.
-- Rust: written and reviewed by hand, and its algorithms checked against the fixtures by a line-by-line
-  port — but **never compiled** (no Rust toolchain was available where it was written). The first
-  `cargo build` may need small fixes. See [RUST.md](RUST.md).
+npm run check                  # type-check + all front-end tests
+cargo test -p studykit-core    # Rust unit + parity tests
+```
+
+Progress is saved in `~/Library/Application Support/dev.studykit.desktop/state.json` (desktop) or in the
+browser's local storage. You can export or import it from Settings.
+
+## Bring your own content
+
+StudyKit doesn't depend on any one course. `npm run sync` takes its modules from the first of these that exists:
+
+| Order | Source | `catalog.source` |
+|---|---|---|
+| 1 | `$STUDYKIT_DIR`, any directory in the module format | `custom` |
+| 2 | `../studykit`, a sibling checkout of your own modules | `private` |
+| 3 | `./content`, the bundled original demo modules | `demo` |
+
+`npm run sync -- --demo` forces the demo content. A source directory contains `dist/modules/<id>.html` (or a
+`build.js` that produces it). Each module is one self-contained HTML page:
+
+- sections are `.topic-section[id]` elements (`start`, `topic1` …, `cram`, `practice`), each titled by its `h1`
+- interactive tools are `.tool[data-run]` blocks
+- a global `QZ_GEN` array of `{ topic, make() }` question generators, where `make()` returns
+  `{ topic, prompt, answer, check(input) → { ok, msg? }, explain, kind?, choices? }`
+
+```bash
+STUDYKIT_DIR=~/my-modules npm run sync && npm run dev
+```
+
+The full format and the bridge protocol are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Gor

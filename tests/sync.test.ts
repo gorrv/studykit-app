@@ -9,14 +9,18 @@ import path from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 const ROOT = path.resolve(__dirname, '..');
-const IDS = [
+// The owner's private modules (used only when that source is the one found).
+const PRIVATE_IDS = [
   'intro-to-ai', 'foundations-of-computing', 'practical-programming', 'programming-language-design',
   'operating-systems', 'cryptography', 'software-measurement-and-testing', 'compilers-and-formal-languages',
 ];
+const TAG = '<script src="../bridge.js"></script>';
 
 let out = '';
 let catalog: any;
 let elapsed = 0;
+// A module with a quiz, for the QZ_GEN cross-check.
+const quizModule = () => catalog.modules.find((m: any) => m.quizTopics.length > 0);
 
 beforeAll(() => {
   out = fs.mkdtempSync(path.join(os.tmpdir(), 'sk-sync-'));
@@ -27,20 +31,21 @@ beforeAll(() => {
 }, 120_000);
 
 describe('sync-modules', () => {
-  it('finishes well under a minute', () => {
+  it('finishes well under a minute and records its content source', () => {
     expect(elapsed).toBeLessThan(60_000);
+    expect(['demo', 'private', 'custom']).toContain(catalog.source);
+    expect(typeof catalog.generatedAt).toBe('string');
   });
 
-  it('writes all 8 modules with the bridge injected before the last </body>', () => {
-    expect(catalog.modules.map((m: any) => m.id).sort()).toEqual([...IDS].sort());
-    expect(typeof catalog.generatedAt).toBe('string');
-    for (const id of IDS) {
-      const html = fs.readFileSync(path.join(out, 'modules', id + '.html'), 'utf8');
-      const tag = '<script src="../bridge.js"></script>';
-      expect(html.split(tag).length - 1).toBe(1);
+  it('writes every module with the bridge injected once, before the last </body>', () => {
+    expect(catalog.modules.length).toBeGreaterThan(0);
+    if (catalog.source === 'private') expect(catalog.modules.map((m: any) => m.id).sort()).toEqual([...PRIVATE_IDS].sort());
+    for (const m of catalog.modules) {
+      const html = fs.readFileSync(path.join(out, 'modules', m.id + '.html'), 'utf8');
+      expect(html.split(TAG).length - 1).toBe(1);
       const last = html.toLowerCase().lastIndexOf('</body>');
-      expect(html.lastIndexOf(tag)).toBeLessThan(last);
-      expect(html.slice(html.lastIndexOf(tag) + tag.length, last).trim()).toBe('');
+      expect(html.lastIndexOf(TAG)).toBeLessThan(last);
+      expect(html.slice(html.lastIndexOf(TAG) + TAG.length, last).trim()).toBe('');
     }
     expect(fs.existsSync(path.join(out, 'bridge.js'))).toBe(true);
   });
@@ -69,24 +74,29 @@ describe('sync-modules', () => {
         expect(c.anchor === null || typeof c.anchor === 'string').toBe(true);
       }
     }
-    const years = Object.fromEntries(catalog.modules.map((m: any) => [m.id, m.year]));
-    expect(years['cryptography']).toBe(3);
-    expect(years['operating-systems']).toBe(2);
+    if (catalog.source === 'private') {
+      const years = Object.fromEntries(catalog.modules.map((m: any) => [m.id, m.year]));
+      expect(years['cryptography']).toBe(3);
+      expect(years['operating-systems']).toBe(2);
+    }
   });
 
   it('search anchors point at real ids in the page', () => {
-    const m = catalog.modules.find((x: any) => x.id === 'cryptography');
-    const html = fs.readFileSync(path.join(out, 'modules', 'cryptography.html'), 'utf8');
-    const anchors = new Set(m.search.map((c: any) => c.anchor).filter(Boolean));
-    expect(anchors.size).toBeGreaterThan(5);
-    for (const a of anchors) expect(html.includes(`id="${a}"`)).toBe(true);
+    let checked = 0;
+    for (const m of catalog.modules) {
+      const html = fs.readFileSync(path.join(out, 'modules', m.id + '.html'), 'utf8');
+      const anchors = new Set(m.search.map((c: any) => c.anchor).filter(Boolean));
+      for (const a of anchors) { expect(html.includes(`id="${a}"`)).toBe(true); checked++; }
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 
-  it('cryptography quiz topic counts match the page\'s own QZ_GEN', () => {
-    const html = fs.readFileSync(path.join(out, 'modules', 'cryptography.html'), 'utf8')
-      .replace('<script src="../bridge.js"></script>', '');
+  it('quiz topic counts match the page\'s own QZ_GEN', () => {
+    const m = quizModule();
+    expect(m).toBeTruthy();
+    const html = fs.readFileSync(path.join(out, 'modules', m.id + '.html'), 'utf8').replace(TAG, '');
     const dom = new JSDOM(html, {
-      runScripts: 'dangerously', url: 'http://localhost/modules/cryptography.html',
+      runScripts: 'dangerously', url: `http://localhost/modules/${m.id}.html`,
       virtualConsole: new VirtualConsole(),
       beforeParse(w: any) {
         const add = w.document.addEventListener.bind(w.document);
@@ -94,10 +104,18 @@ describe('sync-modules', () => {
       },
     });
     const gens: any[] = dom.window.QZ_GEN;
-    const m = catalog.modules.find((x: any) => x.id === 'cryptography');
     const total = m.quizTopics.reduce((s: number, q: any) => s + q.count, 0);
     expect(total).toBe(gens.length);
     for (const q of m.quizTopics) expect(q.count).toBe(gens.filter(g => g.topic === q.key).length);
     dom.window.close();
   }, 60_000);
+
+  it('--demo forces the bundled demo content when it exists', () => {
+    if (!fs.existsSync(path.join(ROOT, 'content', 'build.js')) && !fs.existsSync(path.join(ROOT, 'content', 'dist', 'modules'))) return;
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sk-sync-demo-'));
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts/sync-modules.mjs'), '--out', d, '--quiet', '--demo'], { stdio: 'inherit' });
+    const c = JSON.parse(fs.readFileSync(path.join(d, 'catalog.json'), 'utf8'));
+    expect(c.source).toBe('demo');
+    expect(c.modules.length).toBeGreaterThan(0);
+  }, 120_000);
 });

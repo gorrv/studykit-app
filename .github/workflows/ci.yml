@@ -7,29 +7,26 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Every job uses the bundled, original demo modules in ./content (see scripts/sync-modules.mjs);
+# nothing here depends on any private repository.
+
 jobs:
   web:
     name: Front end (types, tests, build)
     runs-on: ubuntu-latest
     env:
-      STUDYKIT_DIR: ${{ github.workspace }}/studykit
       TZ: Europe/London
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: gorrv/studykit
-          path: studykit
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: node studykit/build.js
-        working-directory: .
-      - run: npm run sync
-        env:
-          STUDYKIT_DIR: ${{ github.workspace }}/studykit
+      - name: Sync the demo modules
+        run: npm run sync -- --demo
+      - name: Demo content tests
+        run: if [ -f content/tests/run.js ]; then node content/tests/run.js; else echo "no content tests"; fi
       - run: npm run check
       - run: npx vite build
 
@@ -42,19 +39,46 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test -p studykit-core
 
+  pages:
+    name: Live demo (GitHub Pages)
+    needs: [web]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run sync -- --demo
+      - run: npx vite build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
   desktop:
-    name: Desktop bundle (macOS)
+    name: Desktop bundle (macOS) + GitHub Release
     needs: [web, rust]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: macos-latest
-    env:
-      STUDYKIT_DIR: ${{ github.workspace }}/studykit
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: gorrv/studykit
-          path: studykit
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -62,11 +86,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: npm ci
-      - run: node studykit/build.js
+      - run: npm run sync -- --demo
+      # beforeBuildCommand re-runs sync; with no ../studykit and no STUDYKIT_DIR it resolves to ./content.
       - run: npm run tauri build
-        env:
-          STUDYKIT_DIR: ${{ github.workspace }}/studykit
       - uses: actions/upload-artifact@v4
         with:
           name: StudyKit-macOS
           path: target/release/bundle/dmg/*.dmg
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: target/release/bundle/dmg/*.dmg
+          generate_release_notes: true

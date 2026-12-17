@@ -101,6 +101,9 @@ Regex syntax (same as the notes and `reParse`): `0` = ∅, `1` = ε, other lette
 
 ## Honest status
 
+CI (`.github/workflows/ci.yml`) now builds the core and runs `cargo test -p studykit-core` (unit + parity
+tests) on every push; the Tauri shell is built by the release job on `v*` tags. Original note:
+
 The Rust code was **written without a Rust compiler available** (the authoring sandbox has no toolchain).
 It is deliberately conservative — stable Rust 2021, std only in the core, no clever generics — and the
 algorithms were cross-checked by porting them line for line to Python and running them against the

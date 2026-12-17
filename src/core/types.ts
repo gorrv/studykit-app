@@ -20,6 +20,8 @@ export interface CatalogModule {
 
 export interface Catalog {
   generatedAt: string;
+  /** Where sync took the modules from; absent in catalogs written before this field existed. */
+  source?: 'demo' | 'private' | 'custom';
   modules: CatalogModule[];
 }
 
