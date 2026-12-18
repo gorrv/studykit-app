@@ -16,14 +16,11 @@ any modules in the same format (see [Bring your own content](#bring-your-own-con
 
 ## Screenshots
 
-| | |
-|---|---|
 | ![Home dashboard](docs/screenshots/home.png) | ![A module in the library](docs/screenshots/library.png) |
-| **Home**: streak, daily goal, reviews due, activity heatmap | **Library**: a module with the app's sidebar and notes |
-| ![Spaced-repetition review](docs/screenshots/review.png) | ![Timed exam](docs/screenshots/exam.png) |
-| **Review**: SM-2 spaced repetition over generated questions | **Exam**: timed paper, navigator, marking |
-| ![Command palette](docs/screenshots/palette.png) | ![Statistics](docs/screenshots/stats.png) |
-| **⌘K palette**: search every module, run any action | **Statistics**: accuracy, study-time heatmap, card maturity |
+|---|---|
+| **Home**: streak, daily goal, reviews due, activity heatmap | **Library**: a module with the app's sidebar, here the modular-arithmetic clock tool |
+| ![Timed exam](docs/screenshots/exam.png) | ![Settings](docs/screenshots/settings.png) |
+| **Exam**: pick modules, length and time for a timed paper | **Settings**: theme, daily goal, focus timer, export and import |
 
 ## Features
 
